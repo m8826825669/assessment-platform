@@ -1,5 +1,15 @@
 # Progress
 
+## Current checkpoint — 28 November 2026
+
+Accepted source **70e9664**: registration/sitting lifecycle browser workflows, frontend 0.15.0, schema 0018_invitation_acceptances. Owner full Windows gate: **990 passed**, 2205.18s; all **four browser wrappers passed**, 331.17s. Owner screenshot: **Foundation gate #22**, all four jobs green in **12m 44s**. No workflow run ID was supplied. Earlier login failure did not recur; cause remains unresolved. The short desktop sidebar defect is corrected and covered by the accepted browser gate.
+
+**P3 remains in progress.** Review completed against accepted source; see P3_ACCEPTANCE_REVIEW.md for the evidence matrix and source findings. Next bounded increment: **PUB-01 publication immutability and provenance hardening**. Publication archive, readiness scope/evidence, targeted manual UI review and external invitation delivery remain open. Actual attempts/deadlines/answer persistence stay P4; grading stays P5. No runtime/schema/grant changes or new test run occurred during this documentation review.
+
+Entries below are chronological history. Their earlier pending statuses do not supersede this checkpoint. Do not claim final P3 or production acceptance.
+
+## Historical progress
+
 Controlling baseline MASTER_ROADMAP.md v1.0; detailed phase plan P2_QUESTION_BANK_PLAN.md. Updated 2 November 2026. Source/API/UI 0.12.0, P2-007. Original roadmap and Word baseline unchanged.
 
 ## Accepted

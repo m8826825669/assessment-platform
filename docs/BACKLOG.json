@@ -216,11 +216,12 @@
         "PUB-01",
         "TEN-01"
       ],
-      "status": "contract_defined_pending_verification",
+      "status": "in_progress",
       "depends_on": [
         "P2-008"
       ],
-      "acceptance": "Specify section coverage, immutable publication, revision and timing policies."
+      "acceptance": "Specify section coverage, immutable publication, revision and timing policies.",
+      "evidence": "Contract defined; review identifies remaining publication provenance/immutability, archive and readiness/delivery acceptance work. Do not treat P3 as complete. See P3_ACCEPTANCE_REVIEW.md."
     },
     {
       "id": "P3-002",
@@ -229,12 +230,12 @@
         "ASM-01",
         "TEN-01"
       ],
-      "status": "in_progress",
+      "status": "accepted",
       "depends_on": [
         "P3-001"
       ],
       "acceptance": "Revision lineage, stale-edit/replay/concurrency, tenant boundaries and coordinator assembly verified through API/database/browser and CI.",
-      "evidence": "Backend revision/publication increment verified at 6af1026, 703 local tests and green Foundation gate #13. Coordinator browser and final P3 acceptance remain pending."
+      "evidence": "Immutable assembly/revision API and coordinator browser increment accepted through 654d270 and 70e9664; owner final full gate 990 tests, four browser wrappers and all four Foundation gate #22 jobs green in 12m 44s. See P3_ACCEPTANCE_REVIEW.md."
     },
     {
       "id": "P3-003",
@@ -248,7 +249,7 @@
         "P3-002"
       ],
       "acceptance": "Freeze exact content/media/policy and protect publication from concurrent edits or retirement; verify current revision and historical stability.",
-      "evidence": "Backend revision/publication increment verified at 6af1026, 703 local tests and green Foundation gate #13. Coordinator browser and final P3 acceptance remain pending."
+      "evidence": "Accepted publication/revision/access behavior and browser flow; contract review finds missing explicit content hashes and owner-level publication mutation guard. Archive lifecycle remains absent. Next bounded increment: publication immutability/provenance hardening. See P3_ACCEPTANCE_REVIEW.md."
     },
     {
       "id": "P3-004",
@@ -262,7 +263,7 @@
         "P3-003"
       ],
       "acceptance": "Exact publication scheduling, eligibility, invitations/import and accommodation/timing snapshots.",
-      "evidence": "Coordinator assembly 654d270 accepted on owner evidence: 990 strict backend tests, three full browser wrappers and all four Foundation gate #21 jobs green in 11m 36s. Registration and pre-opening lifecycle browser increment prepared over accepted schema 0018; owner focused/full/browser/new-CI evidence pending. External invitation delivery remains open. See P3_SITTING_BROWSER.md."
+      "evidence": "Registration and sitting lifecycle browser increment accepted at 70e9664: owner 990 full tests, four browser wrappers and green Foundation gate #22, 12m 44s. Schema 0018. Server timing eligibility/in-app invitations accepted; technical readiness and external delivery remain open. See P3_ACCEPTANCE_REVIEW.md."
     },
     {
       "id": "P3-005",
@@ -277,7 +278,7 @@
         "P3-004"
       ],
       "acceptance": "End-to-end coordinator publish/schedule flow, browser evidence, full local and actual CI gates.",
-      "evidence": "Assembly/publication/new-sitting journey accepted at 654d270 with owner full/backend/browser and CI #21 evidence. Registration/CSV/accommodation/withdrawal/cancellation/replacement screens are prepared; owner verification/new CI and final P3 acceptance remain pending. See P3_SITTING_BROWSER.md."
+      "evidence": "Coordinator assembly/publication/scheduling and registration/lifecycle journeys accepted through 70e9664 with full local and actual CI evidence. Final P3 closure awaits remaining publication, archive, readiness, targeted manual UI and external invitation delivery work. See P3_ACCEPTANCE_REVIEW.md."
     }
   ],
   "later_milestones": "P4 through P8 retain controlling roadmap scope; expand tasks before entry.",
