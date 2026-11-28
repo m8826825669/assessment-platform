@@ -262,7 +262,7 @@
         "P3-003"
       ],
       "acceptance": "Exact publication scheduling, eligibility, invitations/import and accommodation/timing snapshots.",
-      "evidence": "Candidate browser 1b3df29 accepted on owner evidence: 990 full backend tests, both full browser wrappers and all four Foundation gate #20 jobs green in 16m 2s. Schema 0018. External delivery and remaining coordinator registration/lifecycle browser controls remain open."
+      "evidence": "Coordinator assembly 654d270 accepted on owner evidence: 990 strict backend tests, three full browser wrappers and all four Foundation gate #21 jobs green in 11m 36s. Registration and pre-opening lifecycle browser increment prepared over accepted schema 0018; owner focused/full/browser/new-CI evidence pending. External invitation delivery remains open. See P3_SITTING_BROWSER.md."
     },
     {
       "id": "P3-005",
@@ -277,7 +277,7 @@
         "P3-004"
       ],
       "acceptance": "End-to-end coordinator publish/schedule flow, browser evidence, full local and actual CI gates.",
-      "evidence": "Coordinator assembly/revision/publication/new-sitting browser increment prepared over accepted 1b3df29. Owner focused/full/browser and actual new CI pending. See P3_COORDINATOR_BROWSER.md; P3 remains incomplete."
+      "evidence": "Assembly/publication/new-sitting journey accepted at 654d270 with owner full/backend/browser and CI #21 evidence. Registration/CSV/accommodation/withdrawal/cancellation/replacement screens are prepared; owner verification/new CI and final P3 acceptance remain pending. See P3_SITTING_BROWSER.md."
     }
   ],
   "later_milestones": "P4 through P8 retain controlling roadmap scope; expand tasks before entry.",

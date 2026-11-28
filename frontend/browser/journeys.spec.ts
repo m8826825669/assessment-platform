@@ -304,6 +304,7 @@ test("real scanned image, narrow layout, keyboard and stale edit recovery", asyn
 test("tenant and role boundaries remain visible in the browser", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 480 });
   await login(page, "admin_b@example.test");
   await expect(
     page

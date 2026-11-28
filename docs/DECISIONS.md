@@ -156,3 +156,8 @@ Reuse memory-only identity and the existing candidate-safe invitation API for a 
 ## ASM-01 / PUB-01 / SCH-01 coordinator browser boundary (28 November 2026)
 
 Expose accepted assembly/publication/sitting APIs through one permission-scoped workflow. Preserve exact version order, server diagnostics, immutable revision IDs and expected_revision publication fencing. Recover by explicit IDs rather than inventing a draft catalogue or persisted local token/draft cache. Freeze UUID, body and endpoint during uncertain requests, and keep form values after stale conflicts. Convert sitting times using an explicit fixed offset, never implicit browser/DST inference. Fixed pilot scoring policy remains read-only. Candidate-safe snapshots use explicit rendering, and current registration/lifecycle management remains a separate browser increment. No schema, grant, dependency pin or outbound effect change is required.
+
+
+## SCH-01 coordinator registration and sitting lifecycle browser boundary (28 November 2026)
+
+Use the accepted CSV and immutable registration/cancellation/replacement APIs. Separate original receipts from current effective revision/status/allowance. Keep private CSV/reasons in staff component memory only, use safe preview diagnostics, and freeze exact request bodies/IDs during uncertain writes. Previews never reserve eligibility; commits recheck policy. Preserve stale decision proposals while requiring an explicit current-state refresh. Replacement does not transfer registrations, allowances or acknowledgements. Current role, tenant, cutoff and transaction guards remain authoritative on the server. No API/schema/grant/dependency changes or external delivery effects are introduced.

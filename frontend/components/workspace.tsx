@@ -22,6 +22,7 @@ import ImportPanel from "./import-panel";
 import TaxonomyPanel from "./taxonomy-panel";
 import InvitationInbox from "./invitation-inbox";
 import ExamWorkspace from "./exam-workspace";
+import SittingWorkspace from "./sitting-workspace";
 type View =
   | "bank"
   | "review"
@@ -29,7 +30,8 @@ type View =
   | "imports"
   | "taxonomy"
   | "invitations"
-  | "exams";
+  | "exams"
+  | "sittings";
 export default function Workspace() {
   const [token, setToken] = useState("");
   const tokenRef = useRef("");
@@ -535,6 +537,15 @@ export default function Workspace() {
           {select && (
             <button
               disabled={busy || pending > 0}
+              aria-current={view === "sittings" ? "page" : undefined}
+              onClick={() => nav("sittings")}
+            >
+              Manage sittings
+            </button>
+          )}
+          {select && (
+            <button
+              disabled={busy || pending > 0}
               aria-current={view === "exams" ? "page" : undefined}
               onClick={() => nav("exams")}
             >
@@ -630,6 +641,14 @@ export default function Workspace() {
           )}
           {!access ? (
             <p role="status">Loading institution…</p>
+          ) : view === "sittings" && select ? (
+            <SittingWorkspace
+              key={`${tenant}:${token}`}
+              tenant={tenant}
+              token={token}
+              onDirtyChange={setExamDirty}
+              onSessionExpired={clearSession}
+            />
           ) : view === "exams" && select ? (
             <ExamWorkspace
               key={`${tenant}:${token}`}
@@ -1271,7 +1290,7 @@ export default function Workspace() {
           <footer className="page-footer">
             Assessment platform · Institution workspace{" "}
             <span>
-              {view === "exams"
+              {["exams", "sittings"].includes(view)
                 ? "P3 · Assembly & scheduling"
                 : take
                   ? "P3 · Invitations"
