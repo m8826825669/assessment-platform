@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import Settings
 
-EXPECTED_DATABASE_REVISION = "0021_email_recipient_decisions"
+EXPECTED_DATABASE_REVISION = "0022_invitation_dispatch"
 
 # The runtime must be neither migration owner nor a role that can bypass row policies.
 RUNTIME_ROLE_SAFE = text("""
@@ -22,10 +22,12 @@ SELECT NOT r.rolsuper AND NOT r.rolbypassrls AND NOT r.rolcreatedb
 FROM pg_roles r WHERE r.rolname = current_user
 """)
 RLS_CONFIGURED = text("""
-SELECT count(*) = 28 AND bool_and(c.relrowsecurity AND c.relforcerowsecurity)
-AND (SELECT count(*) = 31 AND bool_and(t.tgenabled = 'O') FROM pg_trigger t
+SELECT count(*) = 30 AND bool_and(c.relrowsecurity AND c.relforcerowsecurity)
+AND (SELECT count(*) = 37 AND bool_and(t.tgenabled = 'O') FROM pg_trigger t
      WHERE NOT t.tgisinternal AND
-     ((t.tgrelid = 'public.email_recipient_decisions'::regclass AND t.tgname = 'email_recipient_guard') OR
+     ((t.tgrelid='public.invitation_dispatches'::regclass AND t.tgname IN ('mail_dispatch_guard','mail_dispatch_mutation_guard','mail_dispatch_truncate_guard','mail_history_append')) OR
+      (t.tgrelid='public.invitation_dispatch_history'::regclass AND t.tgname IN ('mail_history_guard','mail_history_truncate_guard')) OR
+      (t.tgrelid = 'public.email_recipient_decisions'::regclass AND t.tgname = 'email_recipient_guard') OR
       (t.tgrelid = 'public.email_recipient_decisions'::regclass AND t.tgname = 'email_recipient_truncate_guard') OR
       (t.tgrelid = 'public.publication_archives'::regclass AND t.tgname = 'publication_archive_guard') OR
       (t.tgrelid = 'public.publication_archives'::regclass AND t.tgname = 'archive_truncate_guard') OR
@@ -57,12 +59,25 @@ AND (SELECT count(*) = 31 AND bool_and(t.tgenabled = 'O') FROM pg_trigger t
       (t.tgrelid = 'public.exam_blueprint_drafts'::regclass AND t.tgname = 'exam_draft_guard') OR
       (t.tgrelid = 'public.question_import_receipts'::regclass AND t.tgname = 'question_import_receipt_guard')))
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public' AND c.relname IN ('institutions', 'memberships', 'security_events', 'audit_records', 'outbox_events', 'outbox_deliveries', 'consumer_receipts', 'questions', 'question_versions', 'question_review_events', 'question_selections', 'taxonomy_terms', 'question_version_taxa', 'media_assets', 'question_version_media', 'question_import_receipts', 'exam_blueprint_drafts', 'exam_publications', 'publication_provenance', 'publication_archives', 'exam_sittings', 'sitting_registrations', 'sitting_cancellations', 'registration_changes', 'registration_change_reasons', 'sitting_reschedules', 'registration_acceptances', 'email_recipient_decisions')
+WHERE n.nspname = 'public' AND c.relname IN ('institutions', 'memberships', 'security_events', 'audit_records', 'outbox_events', 'outbox_deliveries', 'consumer_receipts', 'questions', 'question_versions', 'question_review_events', 'question_selections', 'taxonomy_terms', 'question_version_taxa', 'media_assets', 'question_version_media', 'question_import_receipts', 'exam_blueprint_drafts', 'exam_publications', 'publication_provenance', 'publication_archives', 'exam_sittings', 'sitting_registrations', 'sitting_cancellations', 'registration_changes', 'registration_change_reasons', 'sitting_reschedules', 'registration_acceptances', 'email_recipient_decisions', 'invitation_dispatches', 'invitation_dispatch_history')
 """)
 
 
 API_GRANTS_READY = text("""
-SELECT has_table_privilege(current_user, 'audit_records', 'SELECT')
+SELECT has_table_privilege(current_user, 'invitation_dispatches','SELECT')
+   AND has_table_privilege(current_user, 'invitation_dispatches','INSERT')
+   AND NOT has_any_column_privilege(current_user,'invitation_dispatches','UPDATE')
+   AND NOT has_table_privilege(current_user,'invitation_dispatches','DELETE,TRUNCATE')
+   AND has_table_privilege(current_user,'invitation_dispatch_history','SELECT')
+   AND NOT has_any_column_privilege(current_user,'invitation_dispatch_history','INSERT,UPDATE')
+   AND NOT has_table_privilege(current_user,'invitation_dispatch_history','DELETE,TRUNCATE')
+   AND has_function_privilege(current_user,'public.mail_resolve(uuid,uuid,integer,text)','EXECUTE')
+   AND NOT has_function_privilege(current_user,'public.mail_claim(uuid)','EXECUTE')
+   AND NOT has_function_privilege(current_user,'public.mail_begin(uuid,uuid,uuid)','EXECUTE')
+   AND NOT has_function_privilege(current_user,'public.mail_finish(uuid,uuid,uuid,text)','EXECUTE')
+   AND NOT has_function_privilege(current_user,'public.mail_recover()','EXECUTE')
+   AND NOT has_function_privilege(current_user,'public.mail_queue_status()','EXECUTE')
+   AND has_table_privilege(current_user, 'audit_records', 'SELECT')
    AND has_table_privilege(current_user, 'audit_records', 'INSERT')
    AND has_table_privilege(current_user, 'outbox_events', 'INSERT')
    AND has_table_privilege(current_user, 'outbox_deliveries', 'INSERT')
@@ -200,7 +215,16 @@ SELECT has_table_privilege(current_user, 'audit_records', 'SELECT')
    AND NOT has_table_privilege(current_user, 'question_import_receipts', 'DELETE, TRUNCATE')
 """)
 WORKER_GRANTS_READY = text("""
-SELECT has_table_privilege(current_user, 'outbox_events', 'SELECT')
+SELECT NOT has_function_privilege(current_user,'public.mail_claim(uuid)','EXECUTE')
+   AND NOT has_function_privilege(current_user,'public.mail_begin(uuid,uuid,uuid)','EXECUTE')
+   AND NOT has_function_privilege(current_user,'public.mail_finish(uuid,uuid,uuid,text)','EXECUTE')
+   AND NOT has_function_privilege(current_user,'public.mail_recover()','EXECUTE')
+   AND NOT has_function_privilege(current_user,'public.mail_queue_status()','EXECUTE')
+   AND NOT has_any_column_privilege(current_user,'invitation_dispatches','SELECT,INSERT,UPDATE')
+   AND NOT has_any_column_privilege(current_user,'invitation_dispatch_history','SELECT,INSERT,UPDATE')
+   AND NOT has_table_privilege(current_user,'invitation_dispatches','DELETE,TRUNCATE')
+   AND NOT has_table_privilege(current_user,'invitation_dispatch_history','DELETE,TRUNCATE')
+   AND has_table_privilege(current_user, 'outbox_events', 'SELECT')
    AND has_table_privilege(current_user, 'outbox_deliveries', 'SELECT')
    AND has_column_privilege(current_user, 'outbox_deliveries', 'status', 'UPDATE')
    AND has_table_privilege(current_user, 'consumer_receipts', 'SELECT')

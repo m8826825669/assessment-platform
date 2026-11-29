@@ -44,6 +44,7 @@ def grant_connection(connection: Connection, identifier) -> None:
 
 
 def grant_runtime(connection: Connection, role: str) -> None:
+    reject_mail_effects(connection, role)
     identifier = restricted_role(connection, role)
     if connection.execute(
         "SELECT has_table_privilege(%s, 'outbox_deliveries', 'SELECT') OR has_table_privilege(%s, 'consumer_receipts', 'INSERT')",
@@ -112,11 +113,22 @@ def grant_runtime(connection: Connection, role: str) -> None:
     )
 
     connection.execute(sql.SQL("GRANT INSERT ON publication_provenance TO {}").format(identifier))
-    connection.execute(sql.SQL("GRANT SELECT, INSERT ON email_recipient_decisions TO {}").format(identifier))
+    connection.execute(
+        sql.SQL("GRANT SELECT, INSERT ON email_recipient_decisions, invitation_dispatches TO {}").format(
+            identifier
+        )
+    )
     connection.execute(sql.SQL("GRANT SELECT, INSERT ON publication_archives TO {}").format(identifier))
+    connection.execute(sql.SQL("GRANT SELECT ON invitation_dispatch_history TO {}").format(identifier))
+    connection.execute(
+        sql.SQL("GRANT EXECUTE ON FUNCTION public.mail_resolve(uuid,uuid,integer,text) TO {}").format(
+            identifier
+        )
+    )
 
 
 def grant_worker(connection: Connection, role: str) -> None:
+    reject_mail_effects(connection, role)
     identifier = restricted_role(connection, role)
     if connection.execute(
         "SELECT has_table_privilege(%s, 'users', 'SELECT') OR has_table_privilege(%s, 'audit_records', 'INSERT') "
@@ -149,8 +161,11 @@ def grant_worker(connection: Connection, role: str) -> None:
         "OR has_any_column_privilege(%s, 'publication_archives', 'SELECT, INSERT, UPDATE') "
         "OR has_table_privilege(%s, 'publication_archives', 'DELETE, TRUNCATE') "
         "OR has_any_column_privilege(%s, 'email_recipient_decisions', 'SELECT, INSERT, UPDATE') "
-        "OR has_table_privilege(%s, 'email_recipient_decisions', 'DELETE, TRUNCATE')",
-        (role,) * 32,
+        "OR has_table_privilege(%s, 'email_recipient_decisions', 'DELETE, TRUNCATE') "
+        "OR has_any_column_privilege(%s, 'invitation_dispatches', 'SELECT,INSERT,UPDATE') "
+        "OR has_any_column_privilege(%s, 'invitation_dispatch_history', 'SELECT,INSERT,UPDATE') "
+        "OR has_function_privilege(%s, 'public.mail_resolve(uuid,uuid,integer,text)', 'EXECUTE')",
+        (role,) * 35,
     ).fetchone()[0]:
         raise ValueError("Use a separate worker role; API privileges are already present")
     grant_connection(connection, identifier)
@@ -186,3 +201,47 @@ def create_runtime(connection: Connection, role: str, password: str) -> None:
 
 def create_worker(connection: Connection, role: str, password: str) -> None:
     create_role(connection, role, password, grant_worker)
+
+
+MAIL_WORKER_FUNCTIONS = (
+    "mail_claim(uuid)",
+    "mail_begin(uuid,uuid,uuid)",
+    "mail_finish(uuid,uuid,uuid,text)",
+    "mail_queue_status()",
+    "mail_recover()",
+)
+
+
+def reject_mail_effects(connection, role):
+    for signature in MAIL_WORKER_FUNCTIONS:
+        if connection.execute(
+            "SELECT has_function_privilege(%s,to_regprocedure(%s),'EXECUTE')", (role, "public." + signature)
+        ).fetchone()[0]:
+            raise ValueError("Mail delivery must use a separate function-only principal")
+
+
+def grant_mail_worker(connection: Connection, role: str) -> None:
+    identifier = restricted_role(connection, role)
+    tables = connection.execute(
+        "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename<>'alembic_version'"
+    ).fetchall()
+    for (table,) in tables:
+        if connection.execute(
+            "SELECT has_any_column_privilege(%s,%s,'SELECT,INSERT,UPDATE,REFERENCES') OR has_table_privilege(%s,%s,'DELETE,TRUNCATE,TRIGGER')",
+            (role, table, role, table),
+        ).fetchone()[0]:
+            raise ValueError("Mail delivery requires no direct business, identity or audit table privileges")
+    if connection.execute(
+        "SELECT has_function_privilege(%s,'public.mail_resolve(uuid,uuid,integer,text)','EXECUTE')", (role,)
+    ).fetchone()[0]:
+        raise ValueError("Mail worker cannot reconcile its own uncertain outcomes")
+    grant_connection(connection, identifier)
+    connection.execute(sql.SQL("GRANT SELECT ON alembic_version TO {}").format(identifier))
+    for signature in MAIL_WORKER_FUNCTIONS:
+        connection.execute(
+            sql.SQL("GRANT EXECUTE ON FUNCTION public." + signature + " TO {}").format(identifier)
+        )
+
+
+def create_mail_worker(connection: Connection, role: str, password: str):
+    create_role(connection, role, password, grant_mail_worker)

@@ -263,7 +263,7 @@
         "P3-003"
       ],
       "acceptance": "Exact publication scheduling, eligibility, invitations/import and accommodation/timing snapshots.",
-      "evidence": "SMTP transport accepted at 355be61: owner 1116 full tests, four browser wrappers, CI #28 all green in 15m 10s. Institution-attested recipient confirmation/revocation prepared with migration 0021; owner focused/full/new-CI acceptance pending. Sender support@vexenlabs.com and https://exam.vexenlabs.com recorded. Durable dispatch/reconciliation and actual email acceptance remain open. See P3_EMAIL_RECIPIENTS.md."
+      "evidence": "Recipient confirmation accepted at 38a9298: owner 1162 full tests, four browser wrappers, 0021/runtime ready and CI #29 all green (19m 15s). Prepared 0022 durable intents/function-only delivery worker and uncertainty recovery; owner focused/full/new-CI and actual Vexen sandbox acceptance pending. See P3_INVITATION_DISPATCH.md."
     },
     {
       "id": "P3-005",
@@ -278,7 +278,7 @@
         "P3-004"
       ],
       "acceptance": "End-to-end coordinator publish/schedule flow, browser evidence, full local and actual CI gates.",
-      "evidence": "Runtime/source accepted through 355be61 / CI #28. Recipient-confirmation API is a bounded prerequisite, not email delivery or P3 closure. Human UI worksheet, dispatch worker/UI, actual provider sandbox delivery and final P3 sign-off remain pending."
+      "evidence": "Runtime source accepted through 38a9298 / CI #29. Durable dispatch prepared as a bounded backend increment; coordinator delivery UI, human UI worksheet, actual provider sandbox evidence and final P3 sign-off remain pending."
     }
   ],
   "later_milestones": "P4 through P8 retain controlling roadmap scope; expand tasks before entry.",

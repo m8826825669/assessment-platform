@@ -16,6 +16,10 @@ from app.request_context import request_id
 
 LOGGER = logging.getLogger("assessment.errors")
 MESSAGES = {
+    "dispatch_not_found": "Dispatch not found",
+    "dispatch_conflict": "Dispatch identity or invitation binding already exists",
+    "dispatch_unavailable": "Current confirmed invitation required",
+    "dispatch_stale": "Only the current uncertain dispatch can be resolved",
     "email_recipient_not_found": "Recipient not found",
     "email_recipient_conflict": "Recipient decision ID contains different data",
     "email_recipient_stale": "Recipient decision changed; refresh before retrying",

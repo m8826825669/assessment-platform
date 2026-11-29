@@ -54,6 +54,8 @@ ACTIONS = (
         "exam.invitation_accepted",
         "exam.email_recipient_confirmed",
         "exam.email_recipient_revoked",
+        "exam.invitation_dispatch_requested",
+        "exam.invitation_dispatch_resolved",
     }
 )
 REASONS = frozenset({"handler_fixed", "transient_failure_reviewed"})

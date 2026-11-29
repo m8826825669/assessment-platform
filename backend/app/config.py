@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     database_url: SecretStr = Field(repr=False)
     migration_database_url: SecretStr | None = Field(default=None, repr=False)
     worker_database_url: SecretStr | None = Field(default=None, repr=False)
+    mail_worker_database_url: SecretStr | None = Field(default=None, repr=False)
     outbox_lease_seconds: int = Field(default=60, ge=5, le=600)
     outbox_retry_base_seconds: int = Field(default=2, ge=1, le=60)
     session_lifetime_seconds: int = Field(default=3600, ge=300, le=86400)
@@ -71,7 +72,9 @@ class Settings(BaseSettings):
     database_pool_timeout: int = Field(default=3, ge=1, le=30)
     database_statement_timeout_ms: int = Field(default=5000, ge=100, le=30000)
 
-    @field_validator("database_url", "migration_database_url", "worker_database_url")
+    @field_validator(
+        "database_url", "migration_database_url", "worker_database_url", "mail_worker_database_url"
+    )
     @classmethod
     def validate_database_url(cls, value: SecretStr | None) -> SecretStr | None:
         if value is None:

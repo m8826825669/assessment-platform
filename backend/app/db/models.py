@@ -801,3 +801,77 @@ class EmailRecipientDecision(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
+
+
+class InvitationDispatch(Base):
+    __tablename__ = "invitation_dispatches"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "registration_id"],
+            ["sitting_registrations.tenant_id", "sitting_registrations.id"],
+            name="fk_dispatch_registration",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "confirmation_id"],
+            ["email_recipient_decisions.tenant_id", "email_recipient_decisions.id"],
+            name="fk_dispatch_confirmation",
+            ondelete="RESTRICT",
+        ),
+        UniqueConstraint("id", name="uq_dispatch_global_id"),
+        UniqueConstraint(
+            "tenant_id",
+            "registration_id",
+            "registration_revision",
+            "confirmation_id",
+            "template_version",
+            name="uq_dispatch_binding",
+        ),
+        CheckConstraint("registration_revision > 0 AND template_version=1", name="dispatch_binding"),
+        CheckConstraint(
+            "status IN ('pending','processing','sending','accepted','rejected','suppressed','uncertain')",
+            name="dispatch_status",
+        ),
+        CheckConstraint("attempts BETWEEN 0 AND 3 AND sequence >= 0", name="dispatch_counters"),
+        CheckConstraint(
+            "(status IN ('processing','sending') AND lease_token IS NOT NULL AND lease_expires_at IS NOT NULL) OR (status NOT IN ('processing','sending') AND lease_token IS NULL AND lease_expires_at IS NULL)",
+            name="dispatch_lease",
+        ),
+        Index("ix_dispatch_available", "status", "available_at"),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    registration_id: Mapped[UUID] = mapped_column(Uuid)
+    registration_revision: Mapped[int] = mapped_column(Integer)
+    confirmation_id: Mapped[UUID] = mapped_column(Uuid)
+    template_version: Mapped[int] = mapped_column(Integer, server_default="1")
+    created_by: Mapped[UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="RESTRICT"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    status: Mapped[str] = mapped_column(String(24), server_default="pending")
+    sequence: Mapped[int] = mapped_column(Integer, server_default="0")
+    attempts: Mapped[int] = mapped_column(Integer, server_default="0")
+    available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    lease_token: Mapped[UUID | None] = mapped_column(Uuid)
+    lease_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class InvitationDispatchHistory(Base):
+    __tablename__ = "invitation_dispatch_history"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "dispatch_id"],
+            ["invitation_dispatches.tenant_id", "invitation_dispatches.id"],
+            name="fk_dispatch_history",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("sequence >= 0", name="dispatch_history_sequence"),
+        CheckConstraint(
+            "event IN ('queued','claimed','sending','accepted','retryable','rejected','suppressed','uncertain','resolved_accepted','resolved_rejected')",
+            name="dispatch_history_event",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    dispatch_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    sequence: Mapped[int] = mapped_column(Integer, primary_key=True)
+    event: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

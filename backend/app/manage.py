@@ -16,7 +16,14 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.db.database import EXPECTED_DATABASE_REVISION
 from app.db.models import AuthSession, Institution, Membership, OutboxDelivery, OutboxEvent, User
-from app.db.provisioning import create_runtime, create_worker, grant_runtime, grant_worker
+from app.db.provisioning import (
+    create_mail_worker,
+    create_runtime,
+    create_worker,
+    grant_mail_worker,
+    grant_runtime,
+    grant_worker,
+)
 from app.identity.permissions import ROLE_PERMISSIONS
 from app.identity.security import hash_password, validate_new_password
 from app.identity.service import security_event
@@ -86,6 +93,11 @@ def parser():
     worker.add_argument("--write-env", action="store_true")
     worker_grants = sub.add_parser("grant-worker")
     worker_grants.add_argument("--role", default="assessment_worker")
+    mail = sub.add_parser("create-mail-worker-role")
+    mail.add_argument("--role", default="assessment_mail_worker")
+    mail.add_argument("--write-env", action="store_true")
+    mail_grants = sub.add_parser("grant-mail-worker")
+    mail_grants.add_argument("--role", default="assessment_mail_worker")
     replay = sub.add_parser("requeue-outbox")
     replay.add_argument("--event", type=UUID, required=True)
     replay.add_argument(
@@ -97,14 +109,21 @@ def parser():
 def run(args):
     settings = Settings()
     url = make_url(settings.migration_url.get_secret_value())
-    if args.command in {"create-runtime-role", "grant-runtime", "create-worker-role", "grant-worker"}:
+    if args.command in {
+        "create-runtime-role",
+        "grant-runtime",
+        "create-worker-role",
+        "grant-worker",
+        "create-mail-worker-role",
+        "grant-mail-worker",
+    }:
         password = (
             read_password(
                 "New worker database password"
-                if args.command == "create-worker-role"
+                if args.command in {"create-worker-role", "create-mail-worker-role"}
                 else "New runtime database password"
             )
-            if args.command in {"create-runtime-role", "create-worker-role"}
+            if args.command in {"create-runtime-role", "create-worker-role", "create-mail-worker-role"}
             else None
         )
         with psycopg.connect(
@@ -114,7 +133,11 @@ def run(args):
                 (EXPECTED_DATABASE_REVISION,)
             ]:
                 raise ValueError("Apply the latest migration before provisioning runtime credentials")
-            if args.command == "create-worker-role":
+            if args.command == "create-mail-worker-role":
+                create_mail_worker(connection, args.role, password)
+            elif args.command == "grant-mail-worker":
+                grant_mail_worker(connection, args.role)
+            elif args.command == "create-worker-role":
                 create_worker(connection, args.role, password)
             elif args.command == "grant-worker":
                 grant_worker(connection, args.role)
@@ -136,6 +159,24 @@ def run(args):
                 )
                 raise SystemExit(1) from None
             print("ENV_CONFIGURATION=UPDATED; keep .env and its backup private")
+        if args.command == "create-mail-worker-role" and args.write_env:
+            try:
+                configure_keys(
+                    Path.cwd() / ".env",
+                    {
+                        "ASSESSMENT_MAIL_WORKER_DATABASE_URL": url.set(
+                            username=args.role, password=password
+                        ).render_as_string(hide_password=False)
+                    },
+                    ".env.pre-mail-worker",
+                )
+            except OSError:
+                print(
+                    "MAIL_WORKER_ROLE=CREATED; ENV_UPDATE=FAILED; configure credentials privately",
+                    file=sys.stderr,
+                )
+                raise SystemExit(1) from None
+            print("MAIL_WORKER_ENV=CONFIGURED; keep credentials private")
         if args.command == "create-worker-role" and args.write_env:
             try:
                 configure_keys(
@@ -153,7 +194,13 @@ def run(args):
                 )
                 raise SystemExit(1) from None
             print("ENV_CONFIGURATION=UPDATED; API and migration credentials unchanged")
-        print("WORKER_ROLE=READY" if "worker" in args.command else "RUNTIME_ROLE=READY")
+        print(
+            "MAIL_WORKER_ROLE=READY"
+            if "mail-worker" in args.command
+            else "WORKER_ROLE=READY"
+            if "worker" in args.command
+            else "RUNTIME_ROLE=READY"
+        )
         return
 
     raw_password = read_password() if args.command in {"bootstrap", "create-user", "reset-password"} else None

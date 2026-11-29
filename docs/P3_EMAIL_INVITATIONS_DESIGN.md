@@ -1,7 +1,7 @@
 # External email invitations — design for review
 
 29 November 2026. Requirements SCH-01, TEN-01, IAM-01, SEC-01, GOV-01.
-Current accepted source: 355be61, SMTP transport foundation, Foundation gate #28 (15m 10s). Owner selected Vexen Mail SMTP mail.vexenlabs.com:587 STARTTLS, sender support@vexenlabs.com and public HTTPS origin https://exam.vexenlabs.com. Owner chose institution staff recording an offline identity/address check. P3_EMAIL_RECIPIENTS.md describes the prepared immutable confirmation/revocation API (0021), pending owner/full/new-CI acceptance. This is staff attestation, not proof of mailbox access. No transport/dispatch integration, configured application migration or external send has been performed.
+Current accepted source: 38a9298, institution-confirmed recipients, Foundation gate #29 (19m 15s), owner 1162 full tests/four browsers, schema 0021/runtime grants. Owner selected Vexen Mail SMTP mail.vexenlabs.com:587 STARTTLS, sender support@vexenlabs.com and public HTTPS origin https://exam.vexenlabs.com; institution staff attest an offline identity/address check. This is not proof of mailbox access. P3_INVITATION_DISPATCH.md defines the prepared 0022 implementation, pending focused/full/new-CI acceptance and separately authorized actual sandbox mail. No configured application migration or external send was performed by authoring/installer.
 
 ## Current boundary
 
@@ -9,7 +9,7 @@ The existing audit_receipt_v1 worker records a local database receipt. Its deliv
 
 User.email currently records a normalized unique address; there is no verified-email field in the current identity model. Existing addresses must not be described as verified or automatically treated as confirmed notification destinations. The selected institution-attestation policy has its own immutable record/API; existing addresses are not automatically confirmed. Its accepted evidence is required before dispatch integration. No passwordless login/account-creation link is implied.
 
-## Proposed first increment
+## First delivery increment (prepared; acceptance pending)
 
 An authorized coordinator/admin may explicitly request one invitation notice for a current active registration, before sitting close. Recheck current tenant/actor/session, candidate membership/account, registration status and cancellation under the institution lock. Use explicit request identity with unchanged-payload replay and conflict on changed reuse. A queued intent, safe audit action and versioned dispatch event must commit atomically; never send while holding that business transaction. Automatic bulk backfill, reminders, provider failover and unrestricted resend are out of scope for the first delivery increment.
 
