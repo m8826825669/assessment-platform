@@ -11,6 +11,7 @@ from app.exam_blueprint_api import router as blueprint_router
 from app.identity.api import router
 from app.media.adapters import Gateway
 from app.media.api import router as media_router
+from app.notifications.recipient_api import router as recipient_router
 from app.question_bank.api import router as questions_router
 from app.question_bank.review_api import router as review_router
 from app.question_bank.taxonomy_api import router as taxonomy_router
@@ -65,6 +66,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(registration_csv_router)
     app.include_router(invitation_router)
     app.include_router(reschedule_router)
+    app.include_router(recipient_router)
     install(app)
 
     @app.get("/api/v1/health", response_model=Liveness, tags=["operations"])

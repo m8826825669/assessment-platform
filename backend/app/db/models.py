@@ -769,3 +769,35 @@ class RegistrationAcceptance(Base):
     candidate_user_id: Mapped[UUID] = mapped_column(Uuid)
     registration_revision: Mapped[int] = mapped_column(Integer)
     accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class EmailRecipientDecision(Base):
+    __tablename__ = "email_recipient_decisions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "candidate_user_id"],
+            ["memberships.tenant_id", "memberships.user_id"],
+            name="fk_email_recipient_membership",
+            ondelete="RESTRICT",
+        ),
+        UniqueConstraint("tenant_id", "candidate_user_id", "revision", name="uq_email_recipient_revision"),
+        CheckConstraint("revision BETWEEN 1 AND 1000000", name="email_recipient_revision"),
+        CheckConstraint("action IN ('confirm','revoke')", name="email_recipient_action"),
+        CheckConstraint(
+            "email=lower(trim(email)) AND length(email) BETWEEN 3 AND 254", name="email_recipient_address"
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    candidate_user_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    action: Mapped[str] = mapped_column(String(12), nullable=False)
+    email: Mapped[str] = mapped_column(String(254), nullable=False)
+    created_by: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )

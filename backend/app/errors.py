@@ -16,6 +16,9 @@ from app.request_context import request_id
 
 LOGGER = logging.getLogger("assessment.errors")
 MESSAGES = {
+    "email_recipient_not_found": "Recipient not found",
+    "email_recipient_conflict": "Recipient decision ID contains different data",
+    "email_recipient_stale": "Recipient decision changed; refresh before retrying",
     "publication_archive_not_found": "Publication is not archived",
     "publication_archive_conflict": "Publication has a different archive decision",
     "publication_archived": "Publication is archived; existing sittings are unchanged",

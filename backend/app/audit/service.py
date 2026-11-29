@@ -52,6 +52,8 @@ ACTIONS = (
         "exam.registration_accommodation_changed",
         "exam.candidate_registered",
         "exam.invitation_accepted",
+        "exam.email_recipient_confirmed",
+        "exam.email_recipient_revoked",
     }
 )
 REASONS = frozenset({"handler_fixed", "transient_failure_reviewed"})

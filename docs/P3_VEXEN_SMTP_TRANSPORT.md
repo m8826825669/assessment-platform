@@ -4,7 +4,7 @@
 
 ## Selected transport and scope
 
-The owner selected Vexen Mail SMTP and supplied mail.vexenlabs.com, port 587, STARTTLS. IMAP/TLS port 993 is incoming-mail configuration and is not used by this outgoing transport. Sender address, authenticated username, public assessment HTTPS origin and recipient-confirmation policy remain unset. No actual provider connection, credential lookup, account setup or external message was performed by this increment.
+The owner selected Vexen Mail SMTP and supplied mail.vexenlabs.com, port 587, STARTTLS. IMAP/TLS port 993 is incoming-mail configuration and is not used by this outgoing transport. The owner subsequently supplied sender support@vexenlabs.com and public origin https://exam.vexenlabs.com, and selected institution staff recording an offline address check. Authenticated SMTP credentials stay local and are not configured here. See P3_EMAIL_RECIPIENTS.md for the prepared confirmation prerequisite. No actual provider connection, credential lookup, account setup or external message was performed by this increment.
 
 This increment implements an explicitly invoked transport library, not the candidate email workflow. It is not imported by application startup, HTTP routes or the existing audit receipt worker. No automatic registration sends or historical backfill can occur by installing it. The current worker remains local-only. There is no CLI send command. Database permission/tenant/recipient authorization, durable dispatch intent/leases, suppression/reconciliation and coordinator UI must be implemented and accepted separately before the adapter is connected to candidate data.
 

@@ -1,13 +1,13 @@
 # External email invitations — design for review
 
 29 November 2026. Requirements SCH-01, TEN-01, IAM-01, SEC-01, GOV-01.
-Current contract checkpoint: accepted 18bbec8, Foundation gate #27 (14m 0s). The owner selected Email, then **Vexen Mail SMTP mail.vexenlabs.com:587 STARTTLS**. Sender identity, approved public application origin and recipient confirmation remain unresolved. P3_VEXEN_SMTP_TRANSPORT.md describes the prepared standalone transport foundation; it is not integrated with candidate data or the current audit consumer. No provider account/configuration, credential lookup or external send has been performed. The durable dispatch and privacy choices below remain the proposed integration contract.
+Current accepted source: 355be61, SMTP transport foundation, Foundation gate #28 (15m 10s). Owner selected Vexen Mail SMTP mail.vexenlabs.com:587 STARTTLS, sender support@vexenlabs.com and public HTTPS origin https://exam.vexenlabs.com. Owner chose institution staff recording an offline identity/address check. P3_EMAIL_RECIPIENTS.md describes the prepared immutable confirmation/revocation API (0021), pending owner/full/new-CI acceptance. This is staff attestation, not proof of mailbox access. No transport/dispatch integration, configured application migration or external send has been performed.
 
 ## Current boundary
 
 The existing audit_receipt_v1 worker records a local database receipt. Its delivered status means that local handler completed, not that any candidate email was sent. Existing worker grants do not authorize reading account emails or exam content. Do not repurpose historical audit events as email jobs, replay all historical registrations into mail, or broaden the generic audit consumer's effect. In-app invitation and optional acknowledgement remain the authoritative candidate workflow.
 
-User.email currently records a normalized unique address; there is no verified-email field in the current identity model. Existing addresses must not be described as verified or automatically treated as confirmed notification destinations. Recipient approval/confirmation and any needed model/API extension require an explicit design before enabling transport. No passwordless login/account-creation link is implied.
+User.email currently records a normalized unique address; there is no verified-email field in the current identity model. Existing addresses must not be described as verified or automatically treated as confirmed notification destinations. The selected institution-attestation policy has its own immutable record/API; existing addresses are not automatically confirmed. Its accepted evidence is required before dispatch integration. No passwordless login/account-creation link is implied.
 
 ## Proposed first increment
 

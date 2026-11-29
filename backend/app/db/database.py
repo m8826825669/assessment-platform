@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import Settings
 
-EXPECTED_DATABASE_REVISION = "0020_publication_archives"
+EXPECTED_DATABASE_REVISION = "0021_email_recipient_decisions"
 
 # The runtime must be neither migration owner nor a role that can bypass row policies.
 RUNTIME_ROLE_SAFE = text("""
@@ -22,10 +22,12 @@ SELECT NOT r.rolsuper AND NOT r.rolbypassrls AND NOT r.rolcreatedb
 FROM pg_roles r WHERE r.rolname = current_user
 """)
 RLS_CONFIGURED = text("""
-SELECT count(*) = 27 AND bool_and(c.relrowsecurity AND c.relforcerowsecurity)
-AND (SELECT count(*) = 29 AND bool_and(t.tgenabled = 'O') FROM pg_trigger t
+SELECT count(*) = 28 AND bool_and(c.relrowsecurity AND c.relforcerowsecurity)
+AND (SELECT count(*) = 31 AND bool_and(t.tgenabled = 'O') FROM pg_trigger t
      WHERE NOT t.tgisinternal AND
-     ((t.tgrelid = 'public.publication_archives'::regclass AND t.tgname = 'publication_archive_guard') OR
+     ((t.tgrelid = 'public.email_recipient_decisions'::regclass AND t.tgname = 'email_recipient_guard') OR
+      (t.tgrelid = 'public.email_recipient_decisions'::regclass AND t.tgname = 'email_recipient_truncate_guard') OR
+      (t.tgrelid = 'public.publication_archives'::regclass AND t.tgname = 'publication_archive_guard') OR
       (t.tgrelid = 'public.publication_archives'::regclass AND t.tgname = 'archive_truncate_guard') OR
       (t.tgrelid = 'public.exam_sittings'::regclass AND t.tgname = 'sitting_publication_archive_guard') OR
       (t.tgrelid = 'public.exam_publications'::regclass AND t.tgname = 'publication_immutable_guard') OR
@@ -55,7 +57,7 @@ AND (SELECT count(*) = 29 AND bool_and(t.tgenabled = 'O') FROM pg_trigger t
       (t.tgrelid = 'public.exam_blueprint_drafts'::regclass AND t.tgname = 'exam_draft_guard') OR
       (t.tgrelid = 'public.question_import_receipts'::regclass AND t.tgname = 'question_import_receipt_guard')))
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public' AND c.relname IN ('institutions', 'memberships', 'security_events', 'audit_records', 'outbox_events', 'outbox_deliveries', 'consumer_receipts', 'questions', 'question_versions', 'question_review_events', 'question_selections', 'taxonomy_terms', 'question_version_taxa', 'media_assets', 'question_version_media', 'question_import_receipts', 'exam_blueprint_drafts', 'exam_publications', 'publication_provenance', 'publication_archives', 'exam_sittings', 'sitting_registrations', 'sitting_cancellations', 'registration_changes', 'registration_change_reasons', 'sitting_reschedules', 'registration_acceptances')
+WHERE n.nspname = 'public' AND c.relname IN ('institutions', 'memberships', 'security_events', 'audit_records', 'outbox_events', 'outbox_deliveries', 'consumer_receipts', 'questions', 'question_versions', 'question_review_events', 'question_selections', 'taxonomy_terms', 'question_version_taxa', 'media_assets', 'question_version_media', 'question_import_receipts', 'exam_blueprint_drafts', 'exam_publications', 'publication_provenance', 'publication_archives', 'exam_sittings', 'sitting_registrations', 'sitting_cancellations', 'registration_changes', 'registration_change_reasons', 'sitting_reschedules', 'registration_acceptances', 'email_recipient_decisions')
 """)
 
 
@@ -149,6 +151,10 @@ SELECT has_table_privilege(current_user, 'audit_records', 'SELECT')
    AND has_table_privilege(current_user, 'exam_publications', 'INSERT')
    AND NOT has_any_column_privilege(current_user, 'publication_provenance', 'SELECT')
    AND has_table_privilege(current_user, 'publication_provenance', 'INSERT')
+   AND has_table_privilege(current_user, 'email_recipient_decisions', 'SELECT')
+   AND has_table_privilege(current_user, 'email_recipient_decisions', 'INSERT')
+   AND NOT has_any_column_privilege(current_user, 'email_recipient_decisions', 'UPDATE')
+   AND NOT has_table_privilege(current_user, 'email_recipient_decisions', 'DELETE, TRUNCATE')
    AND has_table_privilege(current_user, 'publication_archives', 'SELECT')
    AND has_table_privilege(current_user, 'publication_archives', 'INSERT')
    AND NOT has_any_column_privilege(current_user, 'publication_archives', 'UPDATE')
@@ -220,6 +226,8 @@ SELECT has_table_privilege(current_user, 'outbox_events', 'SELECT')
    AND NOT has_any_column_privilege(current_user, 'exam_blueprint_drafts', 'SELECT, INSERT, UPDATE')
    AND NOT has_any_column_privilege(current_user, 'exam_publications', 'SELECT, INSERT, UPDATE')
    AND NOT has_any_column_privilege(current_user, 'publication_provenance', 'SELECT, INSERT, UPDATE')
+   AND NOT has_any_column_privilege(current_user, 'email_recipient_decisions', 'SELECT, INSERT, UPDATE')
+   AND NOT has_table_privilege(current_user, 'email_recipient_decisions', 'DELETE, TRUNCATE')
    AND NOT has_any_column_privilege(current_user, 'publication_archives', 'SELECT, INSERT, UPDATE')
    AND NOT has_table_privilege(current_user, 'publication_archives', 'DELETE, TRUNCATE')
    AND NOT has_table_privilege(current_user, 'publication_provenance', 'DELETE, TRUNCATE')
@@ -306,7 +314,7 @@ class Database:
                             "AND to_regclass('taxonomy_terms') IS NOT NULL AND to_regclass('question_version_taxa') IS NOT NULL "
                             "AND to_regclass('media_assets') IS NOT NULL AND to_regclass('question_version_media') IS NOT NULL "
                             "AND to_regclass('question_import_receipts') IS NOT NULL AND to_regclass('exam_blueprint_drafts') IS NOT NULL"
-                            " AND to_regclass('exam_publications') IS NOT NULL AND to_regclass('publication_provenance') IS NOT NULL AND to_regclass('publication_archives') IS NOT NULL"
+                            " AND to_regclass('exam_publications') IS NOT NULL AND to_regclass('publication_provenance') IS NOT NULL AND to_regclass('publication_archives') IS NOT NULL AND to_regclass('email_recipient_decisions') IS NOT NULL"
                             " AND to_regclass('registration_acceptances') IS NOT NULL"
                             " AND to_regclass('sitting_reschedules') IS NOT NULL"
                             " AND to_regclass('registration_changes') IS NOT NULL AND to_regclass('registration_change_reasons') IS NOT NULL"

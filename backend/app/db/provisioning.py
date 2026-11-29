@@ -112,6 +112,7 @@ def grant_runtime(connection: Connection, role: str) -> None:
     )
 
     connection.execute(sql.SQL("GRANT INSERT ON publication_provenance TO {}").format(identifier))
+    connection.execute(sql.SQL("GRANT SELECT, INSERT ON email_recipient_decisions TO {}").format(identifier))
     connection.execute(sql.SQL("GRANT SELECT, INSERT ON publication_archives TO {}").format(identifier))
 
 
@@ -146,8 +147,10 @@ def grant_worker(connection: Connection, role: str) -> None:
         "OR has_any_column_privilege(%s, 'publication_provenance', 'SELECT, INSERT, UPDATE') "
         "OR has_table_privilege(%s, 'publication_provenance', 'DELETE, TRUNCATE') "
         "OR has_any_column_privilege(%s, 'publication_archives', 'SELECT, INSERT, UPDATE') "
-        "OR has_table_privilege(%s, 'publication_archives', 'DELETE, TRUNCATE')",
-        (role,) * 30,
+        "OR has_table_privilege(%s, 'publication_archives', 'DELETE, TRUNCATE') "
+        "OR has_any_column_privilege(%s, 'email_recipient_decisions', 'SELECT, INSERT, UPDATE') "
+        "OR has_table_privilege(%s, 'email_recipient_decisions', 'DELETE, TRUNCATE')",
+        (role,) * 32,
     ).fetchone()[0]:
         raise ValueError("Use a separate worker role; API privileges are already present")
     grant_connection(connection, identifier)
