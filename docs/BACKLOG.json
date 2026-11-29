@@ -263,7 +263,7 @@
         "P3-003"
       ],
       "acceptance": "Exact publication scheduling, eligibility, invitations/import and accommodation/timing snapshots.",
-      "evidence": "Scheduling, registrations, in-app invitations and bounded readiness accepted through 00df91e: 1072 full tests, four browser wrappers and all gate #26 jobs green. External Email selected; provider/sender/origin/recipient confirmation and delivery implementation/tests remain open. See P3_EMAIL_INVITATIONS_DESIGN.md."
+      "evidence": "Accepted runtime baseline 00df91e: 1072 full tests, four browser wrappers, CI #26 green; documentation checkpoint 18bbec8/CI #27 accepted. Owner selected Vexen Mail SMTP mail.vexenlabs.com:587 STARTTLS. Standalone transport prepared; sender/origin, recipient confirmation, tenant-bound durable dispatch/reconciliation and actual email acceptance remain open. See P3_VEXEN_SMTP_TRANSPORT.md."
     },
     {
       "id": "P3-005",
@@ -278,7 +278,7 @@
         "P3-004"
       ],
       "acceptance": "End-to-end coordinator publish/schedule flow, browser evidence, full local and actual CI gates.",
-      "evidence": "Automated coordinator/candidate journeys accepted through 00df91e with local/full/browser and actual CI #26 evidence. Consolidated exit matrix prepared; human UI worksheet rows pending. External email contract/provider decisions and final P3 sign-off remain open. See P3_EXIT_CHECKLIST.md."
+      "evidence": "Exit checklist/documentation accepted at 18bbec8, all four CI #27 jobs green in 14m 0s. Manual UI worksheet remains pending. SMTP transport foundation does not close external invitation delivery or P3; actual new-commit and final consolidated acceptance remain required."
     }
   ],
   "later_milestones": "P4 through P8 retain controlling roadmap scope; expand tasks before entry.",

@@ -181,3 +181,8 @@ Use the accepted candidate-only invitation GET for current server timing and all
 ## SCH-01 first external invitation channel — 29 November 2026
 
 The owner selected Email for the first external candidate invitation channel. This is channel approval only: no provider, sender, domain, origin, recipient-verification policy, credential, real destination or actual send is approved by that choice. Review the proposed contract in P3_EMAIL_INVITATIONS_DESIGN.md before implementation. Preserve the local-only audit consumer and distinguish its receipt from provider acceptance/delivery and candidate acknowledgement. Keep external delivery in the P3 exit treatment; no implicit milestone deferral or P4 entry is authorized.
+
+
+## SCH-01 Vexen Mail transport selection — 29 November 2026
+
+The owner authorized Vexen Mail SMTP and supplied mail.vexenlabs.com:587 with STARTTLS; incoming IMAP/TLS port 993 is not used for outgoing notices. Implement a standalone verified-TLS, authenticated, single-recipient transport with generic fixed content and explicit uncertain outcome after body transmission. The transport has no automatic retries and is not wired to application startup/routes/audit consumer. Sender, public origin, recipient confirmation and durable scoped dispatch/reconciliation remain future integration work. Local TLS fixtures only; no external recipient or send is authorized by this test increment. Preserve schema/grants at 0020 and accepted dependency pins.

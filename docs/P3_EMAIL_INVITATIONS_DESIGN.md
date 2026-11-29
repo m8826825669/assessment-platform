@@ -1,7 +1,7 @@
 # External email invitations — design for review
 
 29 November 2026. Requirements SCH-01, TEN-01, IAM-01, SEC-01, GOV-01.
-Accepted baseline 00df91e. Owner selected **Email** as the first external invitation channel in this session. All other choices below are proposed implementation contracts; provider, sender identity, approved public application origin and recipient confirmation remain unresolved. No email transport, credentials, provider account, network send or new worker permission is created by this design.
+Current contract checkpoint: accepted 18bbec8, Foundation gate #27 (14m 0s). The owner selected Email, then **Vexen Mail SMTP mail.vexenlabs.com:587 STARTTLS**. Sender identity, approved public application origin and recipient confirmation remain unresolved. P3_VEXEN_SMTP_TRANSPORT.md describes the prepared standalone transport foundation; it is not integrated with candidate data or the current audit consumer. No provider account/configuration, credential lookup or external send has been performed. The durable dispatch and privacy choices below remain the proposed integration contract.
 
 ## Current boundary
 
@@ -42,7 +42,7 @@ Use durable fenced leases and bounded backoff for classified retryable failures,
 
 ## Decisions needed next
 
-1. Email provider/transport: existing Vexen Mail SMTP or a provider with a documented idempotency/reconciliation API. No service is selected by this document.
+1. Transport selected by owner: Vexen Mail SMTP, mail.vexenlabs.com:587 STARTTLS. Define its concrete reconciliation/operator policy; SMTP Message-ID alone cannot prevent duplicates.
 2. Institution-owned sender/domain and fixed HTTPS application origin; no production deployment is implied.
 3. How recipients are confirmed before first send, and how changes/revocation are governed.
 4. Provider-specific retry/reconciliation contract, retention and narrowly scoped operator recovery.
