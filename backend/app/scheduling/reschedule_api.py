@@ -9,7 +9,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from sqlalchemy import func, select
 
 from app.audit.service import record
-from app.db.models import ExamSitting, SittingCancellation, SittingReschedule
+from app.db.models import ExamSitting, PublicationArchive, SittingCancellation, SittingReschedule
 from app.identity.api import Actor, Db
 from app.identity.service import reject
 from app.question_bank.review import access
@@ -83,6 +83,8 @@ def reschedule(tenant_id: UUID, sitting_id: UUID, body: RescheduleBody, actor: A
         reject(409, "reschedule_conflict", "Use a new replacement sitting ID")
     if db.get(SittingCancellation, (tenant_id, sitting_id)) is not None:
         reject(409, "sitting_cancelled", "Sitting is already cancelled")
+    if db.get(PublicationArchive, (tenant_id, original.publication_id)) is not None:
+        reject(409, "publication_archived", "Publication is archived; create no replacement sitting")
     now = db.scalar(select(func.clock_timestamp()))
     if original.opens_at <= now or opening <= now:
         reject(409, "reschedule_closed", "Both sittings must be unopened")

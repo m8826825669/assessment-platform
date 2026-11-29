@@ -1,7 +1,7 @@
 """Coordinator validation of an unsaved fixed exam blueprint."""
 
 from dataclasses import asdict
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Query
@@ -14,6 +14,7 @@ from app.audit.service import record
 from app.db.models import (
     ExamBlueprintDraft,
     ExamPublication,
+    PublicationArchive,
     PublicationProvenance,
     QuestionSelection,
     QuestionVersionTaxon,
@@ -340,5 +341,64 @@ def publish_draft(
     )
     record(db, "exam.published", actor=actor.user_id, tenant=tenant_id, subject=str(draft_id))
     response = publication_response(publication)
+    db.commit()
+    return response
+
+
+class ArchiveBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    reason_code: Literal["superseded", "content_review", "no_longer_needed"]
+
+
+def archive_response(row):
+    return {
+        "publication_id": row.publication_id,
+        "reason_code": row.reason_code,
+        "created_by": row.created_by,
+        "archived_at": row.created_at,
+    }
+
+
+@router.get("/exam-blueprints/publications/{publication_id}/archive")
+def get_archive(tenant_id: UUID, publication_id: UUID, actor: Actor, db: Db):
+    access(db, tenant_id, actor, permission="exams.manage")
+    if db.get(ExamPublication, (tenant_id, publication_id)) is None:
+        reject(404, "exam_publication_not_found", "Exam publication not found")
+    row = db.get(PublicationArchive, (tenant_id, publication_id))
+    if row is None:
+        reject(404, "publication_archive_not_found", "Publication is not archived")
+    return archive_response(row)
+
+
+@router.put("/exam-blueprints/publications/{publication_id}/archive")
+def archive_publication(tenant_id: UUID, publication_id: UUID, body: ArchiveBody, actor: Actor, db: Db):
+    access(db, tenant_id, actor, lock=True, permission="exams.manage")
+    if db.get(ExamPublication, (tenant_id, publication_id)) is None:
+        reject(404, "exam_publication_not_found", "Exam publication not found")
+    existing = db.get(PublicationArchive, (tenant_id, publication_id))
+    if existing is not None:
+        if existing.reason_code != body.reason_code:
+            reject(409, "publication_archive_conflict", "Publication has a different archive decision")
+        response = archive_response(existing)
+        db.commit()
+        return response
+    row = PublicationArchive(
+        tenant_id=tenant_id,
+        publication_id=publication_id,
+        reason_code=body.reason_code,
+        created_by=actor.user_id,
+    )
+    db.add(row)
+    record(
+        db,
+        "exam.publication_archived",
+        actor=actor.user_id,
+        tenant=tenant_id,
+        subject=str(publication_id),
+        before={},
+        after={},
+    )
+    db.flush()
+    response = archive_response(row)
     db.commit()
     return response

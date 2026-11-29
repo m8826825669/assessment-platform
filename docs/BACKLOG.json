@@ -249,7 +249,7 @@
         "P3-002"
       ],
       "acceptance": "Freeze exact content/media/policy and protect publication from concurrent edits or retirement; verify current revision and historical stability.",
-      "evidence": "Publication immutability/private provenance hardening prepared over b8e48da with migration 0019; existing publication v1 bytes preserved and legacy absence explicit. Owner focused/full live-media/browser and actual new CI pending. Archive lifecycle remains separate. See P3_PUBLICATION_HARDENING.md."
+      "evidence": "Publication immutability/private provenance accepted at acfe457: owner 1032 full tests, four browser wrappers, schema 0019/grants ready and green Foundation gate #24 (15m 45s). Exact-publication archive implementation prepared with migration 0020/frontend 0.16.0; owner full live-media/browser and actual new CI pending. See P3_PUBLICATION_ARCHIVES.md."
     },
     {
       "id": "P3-004",

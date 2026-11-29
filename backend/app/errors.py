@@ -16,6 +16,9 @@ from app.request_context import request_id
 
 LOGGER = logging.getLogger("assessment.errors")
 MESSAGES = {
+    "publication_archive_not_found": "Publication is not archived",
+    "publication_archive_conflict": "Publication has a different archive decision",
+    "publication_archived": "Publication is archived; existing sittings are unchanged",
     "registration_csv_invalid": "Invalid CSV registration request",
     "registration_csv_media_type": "Use UTF-8 text/csv",
     "registration_csv_too_large": "CSV registration document exceeds the size limit",

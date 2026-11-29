@@ -59,7 +59,7 @@ export type Sitting = {
   duration_minutes: number;
 };
 export type Operation = {
-  kind: "draft" | "publication" | "sitting";
+  kind: "draft" | "publication" | "sitting" | "archive";
   identity: string;
   path: string;
   method: string;
@@ -115,3 +115,15 @@ export function diagnosticText(item: Diagnostic) {
   };
   return `Section ${item.section_index + 1}${item.rule_index != null ? `, coverage rule ${item.rule_index + 1}` : ""}: ${messages[item.code] ?? "Review this section."}${item.observed != null ? ` Observed ${item.observed}; required ${item.minimum}–${item.maximum}.` : ""}`;
 }
+
+export type ArchiveReceipt = {
+  publication_id: string;
+  reason_code: "superseded" | "content_review" | "no_longer_needed";
+  created_by: string;
+  archived_at: string;
+};
+export const archiveReasons = {
+  superseded: "Superseded by another publication",
+  content_review: "Content needs review",
+  no_longer_needed: "No longer needed for new sittings",
+} as const;

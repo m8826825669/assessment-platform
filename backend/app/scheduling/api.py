@@ -13,6 +13,7 @@ from app.db.models import (
     ExamPublication,
     ExamSitting,
     Membership,
+    PublicationArchive,
     RegistrationChange,
     RegistrationChangeReason,
     SittingCancellation,
@@ -187,6 +188,8 @@ def schedule(tenant_id: UUID, sitting_id: UUID, body: SittingBody, actor: Actor,
     publication = db.get(ExamPublication, (tenant_id, body.publication_id))
     if publication is None:
         reject(404, "exam_publication_not_found", "Exam publication not found")
+    if db.get(PublicationArchive, (tenant_id, body.publication_id)) is not None:
+        reject(409, "publication_archived", "Publication is archived; existing sittings are unchanged")
     policy = publication.snapshot["policy"]
     minutes = policy.get("duration_minutes")
     if type(minutes) is not int or not 1 <= minutes <= 1440:

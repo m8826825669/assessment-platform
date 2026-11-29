@@ -570,6 +570,26 @@ class PublicationProvenance(Base):
     items: Mapped[list] = mapped_column(JSONB)
 
 
+class PublicationArchive(Base):
+    __tablename__ = "publication_archives"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "publication_id"],
+            ["exam_publications.tenant_id", "exam_publications.id"],
+            name="fk_archive_publication",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "reason_code IN ('superseded','content_review','no_longer_needed')", name="archive_reason"
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    publication_id: Mapped[UUID] = mapped_column(primary_key=True)
+    reason_code: Mapped[str] = mapped_column(String(24))
+    created_by: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class ExamSitting(Base):
     __tablename__ = "exam_sittings"
     __table_args__ = (

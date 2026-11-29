@@ -87,6 +87,7 @@ def test_real_coordinator_exam_journeys(security_database):
                 ("exam_blueprint_drafts", "exam.draft_created", 2),
                 ("exam_publications", "exam.published", 1),
                 ("exam_sittings", "exam.sitting_created", 1),
+                ("publication_archives", "exam.publication_archived", 1),
             ]:
                 expected_rows = 4 if table == "exam_blueprint_drafts" else count
                 assert connection.scalar(text("SELECT count(*) FROM " + table)) == expected_rows

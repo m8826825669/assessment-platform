@@ -42,6 +42,7 @@ ACTIONS = (
     | {
         REQUEUE_ACTION,
         "exam.published",
+        "exam.publication_archived",
         "exam.draft_created",
         "exam.draft_revised",
         "exam.sitting_created",

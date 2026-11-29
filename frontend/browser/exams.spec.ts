@@ -2,6 +2,8 @@ import { expect, test, Page } from "@playwright/test";
 const password = process.env.ASSESSMENT_BROWSER_PASSWORD;
 const tenant = process.env.ASSESSMENT_BROWSER_TENANT;
 const otherTenant = process.env.ASSESSMENT_BROWSER_OTHER_TENANT;
+let archivePublicationId = "",
+  retainedSittingId = "";
 test.beforeAll(() => {
   if (
     process.env.ASSESSMENT_COORDINATOR_BROWSER_GATE !== "1" ||
@@ -150,6 +152,7 @@ test("assemble, diagnose duplicates, publish and schedule with committed-respons
   const publishedId = await page
     .getByLabel("Draft or publication ID", { exact: true })
     .inputValue();
+  archivePublicationId = publishedId;
   await page.getByText("Assembly question 1", { exact: true }).last().click();
   await expect(
     page.getByRole("article", { name: "Candidate rendering" }),
@@ -186,6 +189,9 @@ test("assemble, diagnose duplicates, publish and schedule with committed-respons
   await expect(
     page.getByRole("heading", { name: "Sitting saved", exact: true }),
   ).toBeVisible();
+  retainedSittingId = await page
+    .getByLabel("Sitting ID", { exact: true })
+    .inputValue();
   await page.getByRole("button", { name: "Open sitting", exact: true }).click();
   await expect(
     page.getByText("Browser grammar sitting", { exact: true }),
@@ -328,4 +334,144 @@ test("narrow keyboard assembly, empty institution and reviewer role boundary", a
   await expect(
     page.getByRole("button", { name: "Assemble exams", exact: true }),
   ).toHaveCount(0);
+});
+
+test("archive replay, stale scheduling denial and preserved sitting on narrow screens", async ({
+  page,
+  context,
+}) => {
+  expect(archivePublicationId).not.toBe("");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await page
+    .getByLabel("Draft or publication ID", { exact: true })
+    .fill(archivePublicationId);
+  const beforeResponse = page.waitForResponse(
+    (res) =>
+      res.url().endsWith(`/publications/${archivePublicationId}`) &&
+      res.request().method() === "GET",
+  );
+  await page
+    .getByRole("button", { name: "Open publication", exact: true })
+    .click();
+  const before = await (await beforeResponse).json();
+  await expect(
+    page.getByText("Active for new sittings", { exact: true }),
+  ).toBeVisible();
+  const stale = await context.newPage();
+  await login(stale);
+  await stale
+    .getByLabel("Draft or publication ID", { exact: true })
+    .fill(archivePublicationId);
+  await stale
+    .getByRole("button", { name: "Open publication", exact: true })
+    .click();
+  await expect(
+    stale.getByText("Active for new sittings", { exact: true }),
+  ).toBeVisible();
+  await stale
+    .getByLabel("Sitting title", { exact: true })
+    .fill("Retain this rejected schedule");
+  await stale
+    .getByLabel("Opens at", { exact: true })
+    .fill(new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 16));
+  await stale
+    .getByLabel("Closes at", { exact: true })
+    .fill(
+      new Date(Date.now() + 5 * 86400000 + 3600000).toISOString().slice(0, 16),
+    );
+  let interruptedRead = false;
+  await stale.route("**/publications/*/archive", async (route) => {
+    if (route.request().method() === "GET" && !interruptedRead) {
+      interruptedRead = true;
+      await route.abort("connectionfailed");
+    } else await route.continue();
+  });
+  await stale
+    .getByRole("button", { name: "Refresh publication status", exact: true })
+    .click();
+  await expect(
+    stale.getByRole("alert", { name: "Exam request error" }),
+  ).toBeFocused();
+  await expect(
+    stale.getByRole("button", { name: "Schedule sitting", exact: true }),
+  ).toBeDisabled();
+  await stale
+    .getByRole("button", { name: "Refresh publication status", exact: true })
+    .click();
+  await expect(
+    stale.getByRole("button", { name: "Schedule sitting", exact: true }),
+  ).toBeEnabled();
+  await page
+    .getByLabel("Archive reason", { exact: true })
+    .selectOption("superseded");
+  let lost = false;
+  const bodies: string[] = [];
+  await page.route("**/publications/*/archive", async (route) => {
+    if (route.request().method() === "PUT") {
+      bodies.push(route.request().postData()!);
+      if (!lost) {
+        lost = true;
+        expect((await route.fetch()).status()).toBe(200);
+        await route.abort("connectionfailed");
+        return;
+      }
+    }
+    await route.continue();
+  });
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("button", { name: "Archive publication", exact: true })
+    .focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("alert", { name: "Exam request error" }),
+  ).toBeFocused();
+  await page
+    .getByRole("button", { name: "Retry same request", exact: true })
+    .click();
+  await expect(
+    page.getByText("Archived — no new sittings", { exact: true }),
+  ).toBeVisible();
+  expect(bodies).toHaveLength(2);
+  expect(bodies[0]).toBe(bodies[1]);
+  await expect(
+    page.getByRole("button", { name: "Archive publication", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Schedule sitting", exact: true }),
+  ).toBeDisabled();
+  await stale
+    .getByRole("button", { name: "Schedule sitting", exact: true })
+    .click();
+  await expect(
+    stale.getByRole("alert", { name: "Exam request error" }),
+  ).toContainText("archived");
+  await expect(stale.getByLabel("Sitting title", { exact: true })).toHaveValue(
+    "Retain this rejected schedule",
+  );
+  await stale
+    .getByRole("button", { name: "Refresh publication status", exact: true })
+    .click();
+  await expect(
+    stale.getByText("Archived — no new sittings", { exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Sitting ID", { exact: true }).fill(retainedSittingId);
+  await page.getByRole("button", { name: "Open sitting", exact: true }).click();
+  await expect(
+    page.getByText("Browser grammar sitting", { exact: true }),
+  ).toBeVisible();
+  const afterResponse = page.waitForResponse(
+    (res) =>
+      res.url().endsWith(`/publications/${archivePublicationId}`) &&
+      res.request().method() === "GET",
+  );
+  await page
+    .getByRole("button", { name: "Open publication", exact: true })
+    .click();
+  expect(await (await afterResponse).json()).toEqual(before);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await stale.close();
 });

@@ -10,19 +10,21 @@ export class ApiError extends Error {
         ? "Invalid email or password."
         : code === "review_self"
           ? "An independent reviewer is required. Authors and submitters cannot approve their own work."
-          : status === 409
-            ? "This record changed or conflicts with the current state. Reload and review before retrying."
-            : status === 401
-              ? "Your session ended. Sign in again."
-              : status === 403
-                ? "Your current role cannot perform this action."
-                : status === 422
-                  ? "Check the fields below. Your work has been retained."
-                  : status === 413
-                    ? "The file exceeds the allowed size."
-                    : status === 503
-                      ? "A required service is unavailable. Keep your work and retry later."
-                      : "The request could not be completed. Keep your work and try again.",
+          : code === "publication_archived"
+            ? "This publication is archived. Existing sittings remain available; use another publication for a new sitting."
+            : status === 409
+              ? "This record changed or conflicts with the current state. Reload and review before retrying."
+              : status === 401
+                ? "Your session ended. Sign in again."
+                : status === 403
+                  ? "Your current role cannot perform this action."
+                  : status === 422
+                    ? "Check the fields below. Your work has been retained."
+                    : status === 413
+                      ? "The file exceeds the allowed size."
+                      : status === 503
+                        ? "A required service is unavailable. Keep your work and retry later."
+                        : "The request could not be completed. Keep your work and try again.",
     );
   }
 }

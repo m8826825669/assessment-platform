@@ -3,6 +3,8 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, request } from "../lib/api";
 import { Row, Term } from "../lib/types";
 import {
+  ArchiveReceipt,
+  archiveReasons,
   Blueprint,
   Draft,
   Operation,
@@ -81,6 +83,11 @@ export default function ExamWorkspace({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [validation, setValidation] = useState<Validation | null>(null);
   const [publication, setPublication] = useState<Publication | null>(null);
+  const [archive, setArchive] = useState<ArchiveReceipt | null | undefined>(
+    undefined,
+  );
+  const [archiveReason, setArchiveReason] =
+    useState<ArchiveReceipt["reason_code"]>("no_longer_needed");
   const [sitting, setSitting] = useState<Sitting | null>(null);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [offset, setOffset] = useState(0);
@@ -136,6 +143,7 @@ export default function ExamWorkspace({
       }
       if (problem instanceof ApiError && [403, 404].includes(problem.status)) {
         setPublication(null);
+        setArchive(undefined);
         setPreview(null);
         setSitting(null);
       }
@@ -223,9 +231,9 @@ export default function ExamWorkspace({
   }
   async function execute(operation: Operation) {
     setPending(operation);
-    let result: Draft | Publication | Sitting;
+    let result: Draft | Publication | Sitting | ArchiveReceipt;
     try {
-      result = await request<Draft | Publication | Sitting>(
+      result = await request<Draft | Publication | Sitting | ArchiveReceipt>(
         operation.path,
         token,
         {
@@ -234,8 +242,19 @@ export default function ExamWorkspace({
         },
       );
     } catch (problem) {
-      if (active.current && problem instanceof ApiError && problem.status < 500)
+      if (
+        active.current &&
+        problem instanceof ApiError &&
+        problem.status < 500
+      ) {
         setPending(null);
+        if (
+          ["publication_archived", "publication_archive_conflict"].includes(
+            problem.code,
+          )
+        )
+          setArchive(undefined);
+      }
       throw problem;
     }
     if (!active.current) return;
@@ -253,10 +272,17 @@ export default function ExamWorkspace({
       );
     } else if (operation.kind === "publication") {
       setPublication(result as Publication);
+      setArchive(undefined);
       setNotice("Publication saved. Its content and policy are frozen.");
+      await refreshArchive((result as Publication).id);
+    } else if (operation.kind === "archive") {
+      setArchive(result as ArchiveReceipt);
+      setNotice(
+        "Publication archived. Existing sittings and registration receipts are unchanged.",
+      );
     } else {
       setSitting(result as Sitting);
-      setSittingReference(result.id);
+      setSittingReference((result as Sitting).id);
       setTitle("");
       setOpening("");
       setClosing("");
@@ -304,6 +330,7 @@ export default function ExamWorkspace({
     );
     if (active.current) {
       setPublication(result);
+      setArchive(undefined);
       setDraft(null);
       setBlueprint(emptyBlueprint());
       setHistory([]);
@@ -312,12 +339,31 @@ export default function ExamWorkspace({
       setOpening("");
       setClosing("");
       setSitting(null);
+      await refreshArchive(result.id);
+    }
+  }
+  async function refreshArchive(id: string) {
+    setArchive((current) => current || undefined);
+    try {
+      const receipt = await request<ArchiveReceipt>(
+        `${base}/exam-blueprints/publications/${id}/archive`,
+        token,
+      );
+      if (active.current) setArchive(receipt);
+    } catch (problem) {
+      if (
+        problem instanceof ApiError &&
+        problem.status === 404 &&
+        problem.code === "publication_archive_not_found"
+      ) {
+        if (active.current) setArchive(null);
+      } else throw problem;
     }
   }
   function schedule(event: FormEvent) {
     event.preventDefault();
     void run(async () => {
-      if (!publication) return;
+      if (!publication || archive !== null) return;
       const identity = crypto.randomUUID();
       const payload = {
         publication_id: publication.id,
@@ -822,10 +868,87 @@ export default function ExamWorkspace({
             base={base}
             token={token}
           />
+          <section className="panel" aria-label="Publication lifecycle">
+            <h2>Publication lifecycle</h2>
+            <p>
+              {archive === undefined
+                ? "Archive status not yet confirmed. Refresh before scheduling."
+                : archive
+                  ? "Archived — no new sittings"
+                  : "Active for new sittings"}
+            </p>
+            <p>
+              Archiving permanently blocks new sittings and replacement sittings
+              for this exact publication. Existing sittings, registrations,
+              candidate eligibility and historical receipts remain unchanged. A
+              later draft may be published separately.
+            </p>
+            {archive && (
+              <p>
+                Archived {invitationTime(archive.archived_at, "UTC")} ·{" "}
+                {archiveReasons[archive.reason_code] ||
+                  "Archive decision recorded"}
+                .
+              </p>
+            )}
+            <button
+              className="secondary"
+              disabled={locked}
+              onClick={() => void run(() => refreshArchive(publication.id))}
+            >
+              Refresh publication status
+            </button>
+            {archive === null && (
+              <>
+                <label htmlFor="publication-archive-reason">
+                  Archive reason
+                </label>
+                <select
+                  id="publication-archive-reason"
+                  disabled={locked}
+                  value={archiveReason}
+                  onChange={(e) =>
+                    setArchiveReason(
+                      e.target.value as ArchiveReceipt["reason_code"],
+                    )
+                  }
+                >
+                  {Object.entries(archiveReasons).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  className="secondary"
+                  disabled={locked}
+                  onClick={() => {
+                    if (
+                      !window.confirm(
+                        "Permanently archive this publication for new sittings? Existing sittings and candidates are unchanged. There is no restore action.",
+                      )
+                    )
+                      return;
+                    void run(() =>
+                      execute({
+                        kind: "archive",
+                        identity: publication.id,
+                        path: `${base}/exam-blueprints/publications/${publication.id}/archive`,
+                        method: "PUT",
+                        body: JSON.stringify({ reason_code: archiveReason }),
+                      }),
+                    );
+                  }}
+                >
+                  Archive publication
+                </button>
+              </>
+            )}
+          </section>
           <section className="panel">
             <h2>Schedule this publication</h2>
             <form onSubmit={schedule}>
-              <fieldset disabled={locked}>
+              <fieldset disabled={locked || archive !== null}>
                 <legend>New sitting</legend>
                 <label>
                   Sitting title

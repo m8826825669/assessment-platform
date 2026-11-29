@@ -1,6 +1,12 @@
 # Progress
 
-## Current checkpoint — 28 November 2026
+## Current checkpoint — 29 November 2026
+
+Accepted **acfe457**: publication immutability and private provenance, schema **0019**, clean application comparison and runtime grants. Owner full Windows gate: **1032 passed**, 1842.63s; all **four full browser wrappers passed**, 240.91s. Foundation gate **#24** screenshot: all four jobs green in **15m 45s**; no run ID supplied.
+
+Prepared exact-publication archiving with migration **0020_publication_archives** and frontend **0.16.0**. New sittings/replacements are blocked after archive; existing snapshots, sittings/candidates and success receipts remain unchanged. Focused disposable checks precede application migration/runtime grants. Owner full live-media/browser and new CI remain pending. See P3_PUBLICATION_ARCHIVES.md. **P3 stays open**; readiness, external delivery and final acceptance remain separate. Earlier entries below are historical checkpoints.
+
+## Prior checkpoint — 28 November 2026
 
 Accepted source **70e9664**: registration/sitting lifecycle browser workflows, frontend 0.15.0, schema 0018_invitation_acceptances. Owner full Windows gate: **990 passed**, 2205.18s; all **four browser wrappers passed**, 331.17s. Owner screenshot: **Foundation gate #22**, all four jobs green in **12m 44s**. No workflow run ID was supplied. Earlier login failure did not recur; cause remains unresolved. The short desktop sidebar defect is corrected and covered by the accepted browser gate.
 
@@ -8,7 +14,7 @@ Accepted source **70e9664**: registration/sitting lifecycle browser workflows, f
 
 Entries below are chronological history. Their earlier pending statuses do not supersede this checkpoint. Do not claim final P3 or production acceptance.
 
-## Current implementation — publication hardening
+## Prior implementation — publication hardening
 
 Prepared 0019_publication_provenance over accepted b8e48da / Foundation gate #23 (14m 47s). Publications gain immutable/truncate guards and separate SQL-derived, ordered exact-source provenance; v1 publication bytes and legacy receipts remain unchanged. Hashes stay private from runtime SQL and HTTP. Readiness and safe-column runtime grants change; owner application migration/grant refresh must follow disposable focused verification. See P3_PUBLICATION_HARDENING.md. Owner full live-media/all-browser and new CI remain pending; P3 stays open.
 
@@ -131,3 +137,8 @@ Publication hardening authoring evidence: 497 portable tests and 369 distinct re
 
 
 All three P3 browser wrappers passed in 78.99s against the updated restricted API/schema, covering 14 scenarios (six sitting management, three coordinator and five candidate). Fresh frontend installation passed all 54 tests and npm audit found zero vulnerabilities. Authoring used Chromium 158.0.8127.0 via the existing optional executable override. An initial local dependency-symlink setup failed before usable browser execution; it was stopped and replaced with a fresh checkout-local npm ci. No test assertions, retries or timeouts were weakened. Existing live-media authoring browser journeys were not rerun here; owner full gates and actual new CI remain required.
+
+
+Archive authoring evidence: 498 portable tests, 168 real PostgreSQL 16.2 integration cases (all 39 new archive cases plus provenance/sitting/cancellation/replacement regressions), and 15 actual browser scenarios across three P3 wrappers passed. Narrow keyboard archive, lost committed-response retry, status-read failure, stale scheduling rejection, frozen publication/sitting recovery and SQL single-event counts passed. Owner application migration/grants, full live-media/browser and actual new CI remain pending.
+
+Frontend 0.16.0 passed all 54 tests, TypeScript, Prettier and the final production build; npm audit reported zero vulnerabilities. Dependency pins/compatibility, accepted migration byte preservation and guarded-installer baseline/apply/idempotence/LF/drift checks passed. No configured application database was migrated, and no application runtime grants or business data were changed; database execution used disposable fixtures.
