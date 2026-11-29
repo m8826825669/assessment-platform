@@ -8,7 +8,7 @@ import threading
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import uvicorn
 from sqlalchemy import text
@@ -86,6 +86,18 @@ def test_real_candidate_invitation_journeys(security_database):
         },
     )
     assert amendment.status_code == 200, amendment.text
+    # Disposable fixture clock boundary only: retain the immutable production guard.
+    # An open invitation still must not expose a start action or start an attempt.
+    with db.admin_engine.begin() as connection:
+        connection.execute(text("ALTER TABLE exam_sittings DISABLE TRIGGER exam_sitting_guard"))
+        connection.execute(
+            text(
+                "UPDATE exam_sittings SET opens_at=clock_timestamp()-interval '1 hour',"
+                "closes_at=clock_timestamp()+interval '1 hour' WHERE id=:id"
+            ),
+            {"id": UUID(ids[2][0].rsplit("/", 1)[1])},
+        )
+        connection.execute(text("ALTER TABLE exam_sittings ENABLE TRIGGER exam_sitting_guard"))
     root = Path(__file__).resolve().parents[2]
     npm = shutil.which("npm")
     assert npm and (root / "frontend/node_modules/next").is_dir(), "Run npm ci in frontend first"

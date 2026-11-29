@@ -117,6 +117,25 @@ fieldset.content-fields {
   padding: 0;
   border: 0;
 }
+.preparation-checklist label {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  padding: 8px 0;
+}
+.preparation-checklist input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+}
 legend {
   font-weight: 600;
   padding: 0 7px;

@@ -221,7 +221,7 @@
         "P2-008"
       ],
       "acceptance": "Specify section coverage, immutable publication, revision and timing policies.",
-      "evidence": "Contract defined; review identifies remaining publication provenance/immutability, archive and readiness/delivery acceptance work. Do not treat P3 as complete. See P3_ACCEPTANCE_REVIEW.md."
+      "evidence": "Contract, immutable provenance and archive lifecycle accepted through cc331be. Readiness/setup implementation prepared; final scope/readiness/delivery acceptance remains open. See P3_CANDIDATE_READINESS.md and P3_ACCEPTANCE_REVIEW.md."
     },
     {
       "id": "P3-002",
@@ -249,7 +249,7 @@
         "P3-002"
       ],
       "acceptance": "Freeze exact content/media/policy and protect publication from concurrent edits or retirement; verify current revision and historical stability.",
-      "evidence": "Publication immutability/private provenance accepted at acfe457: owner 1032 full tests, four browser wrappers, schema 0019/grants ready and green Foundation gate #24 (15m 45s). Exact-publication archive implementation prepared with migration 0020/frontend 0.16.0; owner full live-media/browser and actual new CI pending. See P3_PUBLICATION_ARCHIVES.md."
+      "evidence": "Publication guards/provenance accepted at acfe457; archive lifecycle accepted at cc331be: owner 1072 full live-media tests, four browser wrappers, schema 0020 and green Foundation gate #25 (13m 32s). Final milestone checklist remains open. See P3_PUBLICATION_ARCHIVES.md."
     },
     {
       "id": "P3-004",
@@ -263,7 +263,7 @@
         "P3-003"
       ],
       "acceptance": "Exact publication scheduling, eligibility, invitations/import and accommodation/timing snapshots.",
-      "evidence": "Registration and sitting lifecycle browser increment accepted at 70e9664: owner 990 full tests, four browser wrappers and green Foundation gate #22, 12m 44s. Schema 0018. Server timing eligibility/in-app invitations accepted; technical readiness and external delivery remain open. See P3_ACCEPTANCE_REVIEW.md."
+      "evidence": "Scheduling/registration/in-app invitation lifecycle accepted through cc331be; owner 1072 full tests, four browser wrappers and gate #25 green. Bounded candidate readiness/setup UI prepared at frontend 0.17.0; owner/new-CI checks pending. External invitation delivery remains open. See P3_CANDIDATE_READINESS.md."
     },
     {
       "id": "P3-005",
@@ -278,7 +278,7 @@
         "P3-004"
       ],
       "acceptance": "End-to-end coordinator publish/schedule flow, browser evidence, full local and actual CI gates.",
-      "evidence": "Coordinator assembly/publication/scheduling and registration/lifecycle journeys accepted through 70e9664 with full local and actual CI evidence. Final P3 closure awaits remaining publication, archive, readiness, targeted manual UI and external invitation delivery work. See P3_ACCEPTANCE_REVIEW.md."
+      "evidence": "Delivered coordinator/candidate journeys accepted through cc331be with full local and actual CI evidence. Candidate readiness increment pending its owner/full/new-CI gates. Targeted manual UI review, external invitation delivery treatment and consolidated final P3 acceptance remain open."
     }
   ],
   "later_milestones": "P4 through P8 retain controlling roadmap scope; expand tasks before entry.",

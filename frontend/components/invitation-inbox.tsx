@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, request } from "../lib/api";
+import CandidateReadiness from "./candidate-readiness";
 import {
   Acceptance,
   Invitation,
@@ -88,6 +89,7 @@ export default function InvitationInbox({
   const [page, setPage] = useState<InvitationPage | null>(null);
   const [offset, setOffset] = useState(0);
   const [detail, setDetail] = useState<Invitation | null>(null);
+  const [detailCurrent, setDetailCurrent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [uncertain, setUncertain] = useState<string | null>(null);
@@ -128,6 +130,7 @@ export default function InvitationInbox({
       if (problem instanceof ApiError && [403, 404].includes(problem.status)) {
         setPage(null);
         setDetail(null);
+        setDetailCurrent(false);
         setUncertain(null);
       }
       setError(
@@ -144,6 +147,7 @@ export default function InvitationInbox({
   }
   async function loadPage(nextOffset: number) {
     setDetail(null);
+    setDetailCurrent(false);
     setPage(null);
     const result = await request<InvitationPage>(
       `${base}?offset=${nextOffset}&limit=10`,
@@ -157,10 +161,14 @@ export default function InvitationInbox({
     void perform(() => loadPage(0));
   }, []); // keyed by tenant/session at the workspace boundary
   async function open(id: string) {
-    setDetail(null);
+    setDetailCurrent(false);
+    setDetail((previous) =>
+      previous?.registration_id === id ? previous : null,
+    );
     const result = await request<Invitation>(`${base}/${id}`, token);
     if (!active.current) return;
     setDetail(result);
+    setDetailCurrent(true);
     if (result.acceptance) setUncertain(null);
   }
   async function acknowledge(id: string) {
@@ -273,10 +281,20 @@ export default function InvitationInbox({
           >
             Back to invitations
           </button>
+          {(!detailCurrent || busy) && (
+            <p className="notice" role="status">
+              Saved invitation details below. Current timing and availability
+              are unconfirmed until refresh succeeds.
+            </p>
+          )}
           <InvitationSummary invitation={detail} />
+          <CandidateReadiness
+            key={`${detail.registration_id}:${detail.registration_revision}`}
+            current={detailCurrent && !busy}
+          />
           {!detail.acceptance && detail.can_accept && !uncertain && (
             <button
-              disabled={busy}
+              disabled={busy || !detailCurrent}
               onClick={() =>
                 void perform(() => acknowledge(detail.registration_id))
               }

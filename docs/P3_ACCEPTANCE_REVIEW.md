@@ -4,6 +4,12 @@ Requirements: ASM-01, PUB-01, SCH-01, TEN-01, ACC-01 and GOV-01.
 Reviewed source: 70e9664 (registration and sitting lifecycle browser workflows).
 Decision: accept that bounded browser increment; retain P3 in progress. Do not enter P4 yet.
 
+## Current addendum — 29 November 2026
+
+The findings below describe source 70e9664 and are retained as history. Publication immutability/private provenance was subsequently accepted at acfe457 (0019), and archive lifecycle at cc331be (0020). Owner archive evidence: 1072 full Windows/live-media tests, four browser wrappers and green Foundation gate #25, all four jobs in 13m 32s. No workflow run ID or individual logs were supplied. Publication gaps 1–3 are addressed by these accepted increments; no new remote run was executed by this addendum.
+
+The next bounded increment addresses finding 4: candidate setup guidance, browser-local observations and existing server timing refresh, without attempt creation, permission prompts, persistence or external effects. See P3_CANDIDATE_READINESS.md. It remains pending owner/full/new-CI acceptance. Findings 5 and targeted manual UI review/final P3 acceptance remain open. Do not enter P4 on this addendum alone.
+
 ## Accepted evidence and provenance
 
 - Owner Windows full gate: 990 tests passed, one non-failing Starlette deprecation warning, 2205.18 seconds. Dependency compatibility/pins, Ruff lint/format and schema comparison passed.

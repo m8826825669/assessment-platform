@@ -2,9 +2,9 @@
 
 ## Current checkpoint — 29 November 2026
 
-Accepted **acfe457**: publication immutability and private provenance, schema **0019**, clean application comparison and runtime grants. Owner full Windows gate: **1032 passed**, 1842.63s; all **four full browser wrappers passed**, 240.91s. Foundation gate **#24** screenshot: all four jobs green in **15m 45s**; no run ID supplied.
+Accepted **cc331be**: immutable publication archives and scheduling guards, schema **0020_publication_archives**, frontend **0.16.0**. Owner full Windows/live-media gate: **1072 passed**, 4928.95s; all **four full browser wrappers passed**, 248.45s. Foundation gate **#25** screenshot: all four jobs green in **13m 32s**; no run ID supplied. Application head 0020 was confirmed; no separate grant-runtime output was supplied for this increment.
 
-Prepared exact-publication archiving with migration **0020_publication_archives** and frontend **0.16.0**. New sittings/replacements are blocked after archive; existing snapshots, sittings/candidates and success receipts remain unchanged. Focused disposable checks precede application migration/runtime grants. Owner full live-media/browser and new CI remain pending. See P3_PUBLICATION_ARCHIVES.md. **P3 stays open**; readiness, external delivery and final acceptance remain separate. Earlier entries below are historical checkpoints.
+Prepared candidate readiness/setup view, frontend **0.17.0**, over that accepted baseline. Server-derived invitation/timing facts remain authoritative. A browser network hint and optional memory-only preparation reminders do not grant eligibility or start an attempt. Failed refresh retains visibly unconfirmed facts and blocks a new acknowledgement; original uncertain acknowledgement retries remain intact. Schema and grants stay at **0020**, with no refresh required for this increment. Owner full/live-media/browser and actual new CI are pending. See P3_CANDIDATE_READINESS.md. **P3 stays open** for targeted manual UI review, external delivery treatment and final acceptance. Earlier entries below are historical checkpoints.
 
 ## Prior checkpoint — 28 November 2026
 
@@ -142,3 +142,8 @@ All three P3 browser wrappers passed in 78.99s against the updated restricted AP
 Archive authoring evidence: 498 portable tests, 168 real PostgreSQL 16.2 integration cases (all 39 new archive cases plus provenance/sitting/cancellation/replacement regressions), and 15 actual browser scenarios across three P3 wrappers passed. Narrow keyboard archive, lost committed-response retry, status-read failure, stale scheduling rejection, frozen publication/sitting recovery and SQL single-event counts passed. Owner application migration/grants, full live-media/browser and actual new CI remain pending.
 
 Frontend 0.16.0 passed all 54 tests, TypeScript, Prettier and the final production build; npm audit reported zero vulnerabilities. Dependency pins/compatibility, accepted migration byte preservation and guarded-installer baseline/apply/idempotence/LF/drift checks passed. No configured application database was migrated, and no application runtime grants or business data were changed; database execution used disposable fixtures.
+
+
+## P3 candidate readiness authoring evidence — 29 November 2026
+
+498 portable and 62 real PostgreSQL invitation/sitting tests passed. Frontend 0.17.0 passed 54 tests, type/format/build, zero audit vulnerabilities, and all 16 P3 browser scenarios across the three restricted-API wrappers. New coverage exercises optional local reminders, actual offline/GET-failure recovery, clock independence, stale-detail acknowledgement gating, reset/403 privacy cleanup and narrow keyboard navigation; original acknowledgement SQL receipt/event counts stay three. Chromium 143.0.7499.0 via optional authoring override; pinned download was HTTP 403. Schema/API/grants/dependency pins remain unchanged; no application data or external effects were changed. Guarded-installer baseline/apply/idempotence/verify-before-install/exact-LF/drift-refusal checks passed; owner/full live-media/browser/new-CI acceptance remains pending; P3 remains open. See P3_CANDIDATE_READINESS.md.

@@ -267,3 +267,91 @@ test("session expiration clears invitation data", async ({ page }) => {
   ).toBeVisible();
   await expect(page.locator("body")).not.toContainText("Invitation 01");
 });
+
+test("readiness is local, keyboard accessible and recovers after a failed server refresh", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await open(page, "Invitation 03");
+  await page.clock.setFixedTime(new Date("2040-01-01T00:00:00Z"));
+  const writes: string[] = [];
+  page.on("request", (request) => {
+    if (
+      request.url().includes("/exam-invitations") &&
+      request.method() !== "GET"
+    )
+      writes.push(request.method());
+  });
+  const setup = page.getByRole("region", { name: "Readiness and setup" });
+  await expect(page.getByText(/The sitting window is open/)).toBeVisible();
+  await expect(page.getByText(/A start at that check time/)).toBeVisible();
+  await expect(setup.getByText("Browser check has not run.")).toBeVisible();
+  const check = setup.getByRole("button", { name: "Check browser setup" });
+  await check.focus();
+  await page.keyboard.press("Enter");
+  await expect(setup.getByText(/Interactive controls responded/)).toBeVisible();
+  const reminder = setup.getByRole("checkbox", { name: /I can read the page/ });
+  await reminder.focus();
+  await page.keyboard.press("Space");
+  await expect(reminder).toBeChecked();
+  await context.setOffline(true);
+  await check.click();
+  await expect(setup.getByText(/Browser network hint: offline/)).toBeVisible();
+  await page.getByRole("button", { name: "Refresh invitations" }).click();
+  await expect(
+    page.getByRole("alert", { name: "Invitation request error" }),
+  ).toBeFocused();
+  await expect(
+    setup.getByText(/current invitation status is unconfirmed/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Acknowledge invitation", exact: true }),
+  ).toBeDisabled();
+  await expect(page.getByText("40 minutes", { exact: true })).toBeVisible();
+  await expect(reminder).toBeChecked();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Refresh invitations" }).click();
+  await expect(
+    setup.getByText(/invitation received from the server/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Acknowledge invitation", exact: true }),
+  ).toBeEnabled();
+  await check.click();
+  await expect(setup.getByText(/Browser network hint: online/)).toBeVisible();
+  await expect(setup.getByRole("checkbox")).toHaveCount(3);
+  await expect(setup.getByRole("checkbox").nth(1)).not.toBeChecked();
+  await expect(page.getByRole("button", { name: /start exam/i })).toHaveCount(
+    0,
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  expect(
+    await page.evaluate(() => ({
+      local: Object.keys(localStorage),
+      session: Object.keys(sessionStorage),
+    })),
+  ).toEqual({ local: [], session: [] });
+  await page.getByRole("button", { name: "Back to invitations" }).click();
+  await open(page, "Invitation 03");
+  await expect(
+    setup.getByRole("checkbox", { name: /I can read the page/ }),
+  ).not.toBeChecked();
+  await expect(setup.getByText("Browser check has not run.")).toBeVisible();
+  expect(writes).toEqual([]);
+  await page.route("**/exam-invitations/*", (route) =>
+    route.fulfill({
+      status: 403,
+      contentType: "application/problem+json",
+      body: JSON.stringify({ code: "permission_denied" }),
+    }),
+  );
+  await page.getByRole("button", { name: "Refresh invitations" }).click();
+  await expect(setup).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: "Invitation details" }),
+  ).toHaveCount(0);
+});
