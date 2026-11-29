@@ -1,3 +1,4 @@
+import re
 from io import StringIO
 from pathlib import Path
 
@@ -84,4 +85,9 @@ def test_question_schema_has_scoped_current_version_fk_and_immutable_guards(monk
     assert "CREATE TRIGGER question_version_guard" in script
     assert "CREATE TRIGGER question_identity_guard" in script
     assert "CREATE POLICY question_version_append" in script
-    assert "SECURITY DEFINER" not in script
+    # Only two trigger-only provenance functions may cross the runtime column boundary.
+    definers = re.findall(
+        r"CREATE FUNCTION (\w+)\(\) RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER", script
+    )
+    assert sorted(definers) == ["publication_provenance_guard", "publication_provenance_required"]
+    assert script.count("SECURITY DEFINER") == 2

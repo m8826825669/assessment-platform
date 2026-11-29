@@ -8,6 +8,10 @@ Accepted source **70e9664**: registration/sitting lifecycle browser workflows, f
 
 Entries below are chronological history. Their earlier pending statuses do not supersede this checkpoint. Do not claim final P3 or production acceptance.
 
+## Current implementation — publication hardening
+
+Prepared 0019_publication_provenance over accepted b8e48da / Foundation gate #23 (14m 47s). Publications gain immutable/truncate guards and separate SQL-derived, ordered exact-source provenance; v1 publication bytes and legacy receipts remain unchanged. Hashes stay private from runtime SQL and HTTP. Readiness and safe-column runtime grants change; owner application migration/grant refresh must follow disposable focused verification. See P3_PUBLICATION_HARDENING.md. Owner full live-media/all-browser and new CI remain pending; P3 stays open.
+
 ## Historical progress
 
 Controlling baseline MASTER_ROADMAP.md v1.0; detailed phase plan P2_QUESTION_BANK_PLAN.md. Updated 2 November 2026. Source/API/UI 0.12.0, P2-007. Original roadmap and Word baseline unchanged.
@@ -121,3 +125,9 @@ Authoring evidence: 496 portable backend tests and 47 real PostgreSQL draft-revi
 654d270 is accepted on owner evidence: 990 strict backend tests, three full browser wrappers and Foundation gate #21, all four jobs green in 11m 36s. This increment adds staff sitting discovery, CSV preview/atomic import/replay, original and current registration views, accommodation/withdrawal decisions, acknowledgement/history inspection, cancellation and explicit replacement registration. Frontend 0.15.0; dependency pins, API, schema and grants remain unchanged at 0018. Owner focused/full/all-browser/new-CI evidence is pending. External invitation delivery, manual accessibility review and final P3 acceptance remain open. See P3_SITTING_BROWSER.md.
 
 Authoring verification: 496 portable backend tests, 127 real PostgreSQL lifecycle API tests and all 54 frontend tests passed. TypeScript, Prettier, production build, Ruff and dependency-pin checks passed; npm audit found zero vulnerabilities. All 14 browser scenarios passed across the three restricted-API wrappers: six sitting management, three coordinator and five candidate scenarios. New coverage includes interrupted registration/sitting refreshes retaining unsaved proposals; SQL row and audit counts confirm retries create no duplicates. Authoring used disposable PostgreSQL 16.2 and Chromium 158.0.8127.0 via the optional executable override. Owner Windows verification, PostgreSQL 17 CI, full live-media/browser gates and actual new CI remain pending.
+
+
+Publication hardening authoring evidence: 497 portable tests and 369 distinct real PostgreSQL 16.2 integration tests passed, including all 41 new provenance cases and a separate non-superuser/non-BYPASSRLS migration-owner publish/downgrade-refusal check. Migration/metadata, privacy, mutation/truncate, missing/disabled guard, worker separation, rollback, concurrency and repository static/dependency checks passed. Owner full live-media/browser and actual new CI remain pending; P3 stays open.
+
+
+All three P3 browser wrappers passed in 78.99s against the updated restricted API/schema, covering 14 scenarios (six sitting management, three coordinator and five candidate). Fresh frontend installation passed all 54 tests and npm audit found zero vulnerabilities. Authoring used Chromium 158.0.8127.0 via the existing optional executable override. An initial local dependency-symlink setup failed before usable browser execution; it was stopped and replaced with a fresh checkout-local npm ci. No test assertions, retries or timeouts were weakened. Existing live-media authoring browser journeys were not rerun here; owner full gates and actual new CI remain required.

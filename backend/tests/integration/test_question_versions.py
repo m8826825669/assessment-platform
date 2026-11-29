@@ -474,7 +474,7 @@ def test_upgrade_from_populated_p1_preserves_existing_records(test_database):
         assert connection.scalar(select(Membership.role).where(Membership.user_id == user)) == "author"
         assert (
             connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0018_invitation_acceptances"
+            == "0019_publication_provenance"
         )
 
 

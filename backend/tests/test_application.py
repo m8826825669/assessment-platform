@@ -113,13 +113,14 @@ def test_documented_identity_and_institution_endpoints_are_exposed():
 @pytest.mark.parametrize(
     "revisions,tables_exist,expected",
     [
-        (["0018_invitation_acceptances"], True, "ok"),
+        (["0019_publication_provenance"], True, "ok"),
         ([], True, "not_ready"),
         (["old_revision"], True, "not_ready"),
+        (["0018_invitation_acceptances"], True, "not_ready"),
         (["0012_publication_access"], True, "not_ready"),
         (["0010_exam_publications"], True, "not_ready"),
-        (["0018_invitation_acceptances", "other_branch"], True, "not_ready"),
-        (["0018_invitation_acceptances"], False, "not_ready"),
+        (["0019_publication_provenance", "other_branch"], True, "not_ready"),
+        (["0019_publication_provenance"], False, "not_ready"),
     ],
 )
 def test_schema_readiness_decisions(revisions, tables_exist, expected):
@@ -164,6 +165,6 @@ def test_readiness_reports_missing_audit_outbox_grants():
     database.engine.dispose()
     database.engine = MagicMock()
     connection = database.engine.connect.return_value.__enter__.return_value
-    connection.execute.return_value.scalars.return_value = iter(["0018_invitation_acceptances"])
+    connection.execute.return_value.scalars.return_value = iter(["0019_publication_provenance"])
     connection.scalar.side_effect = [True, True, True, False]
     assert database.readiness() == {"postgresql": "ok", "schema": "ok", "runtime_role": "missing_grants"}

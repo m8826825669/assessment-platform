@@ -323,7 +323,7 @@ class QuestionReviewEvent(Base):
 
 
 class QuestionSelection(Base):
-    """Contains only public approved content; coordinators never need private version access."""
+    """Approved projection; its deferred source hash is SQL-private to runtime principals."""
 
     __tablename__ = "question_selections"
     __table_args__ = (
@@ -341,12 +341,14 @@ class QuestionSelection(Base):
         CheckConstraint("state IN ('approved', 'retired')", name="state_values"),
         CheckConstraint("jsonb_typeof(public_content) = 'object'", name="public_object"),
         Index("ix_question_selections_tenant_version", "tenant_id", "version_id"),
+        CheckConstraint("content_hash ~ '^[0-9a-f]{64}$'", name="selection_hash_format"),
     )
     version_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
     tenant_id: Mapped[UUID] = mapped_column(Uuid)
     question_id: Mapped[UUID] = mapped_column(Uuid)
     title: Mapped[str] = mapped_column(String(200))
     public_content: Mapped[dict] = mapped_column(JSONB)
+    content_hash: Mapped[str] = mapped_column(String(64), deferred=True)
     state: Mapped[str] = mapped_column(String(20))
     last_event_id: Mapped[UUID] = mapped_column(Uuid)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -545,6 +547,27 @@ class ExamPublication(Base):
     tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
     id: Mapped[UUID] = mapped_column(primary_key=True)
     snapshot: Mapped[dict] = mapped_column(JSONB)
+    provenance_required: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+
+
+class PublicationProvenance(Base):
+    __tablename__ = "publication_provenance"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "publication_id"],
+            ["exam_publications.tenant_id", "exam_publications.id"],
+            name="fk_provenance_publication",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "schema_version=1 AND jsonb_typeof(items)='array' AND jsonb_array_length(items) BETWEEN 1 AND 2000",
+            name="provenance_profile",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    publication_id: Mapped[UUID] = mapped_column(primary_key=True)
+    schema_version: Mapped[int] = mapped_column(Integer, server_default="1")
+    items: Mapped[list] = mapped_column(JSONB)
 
 
 class ExamSitting(Base):

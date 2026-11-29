@@ -249,7 +249,7 @@
         "P3-002"
       ],
       "acceptance": "Freeze exact content/media/policy and protect publication from concurrent edits or retirement; verify current revision and historical stability.",
-      "evidence": "Accepted publication/revision/access behavior and browser flow; contract review finds missing explicit content hashes and owner-level publication mutation guard. Archive lifecycle remains absent. Next bounded increment: publication immutability/provenance hardening. See P3_ACCEPTANCE_REVIEW.md."
+      "evidence": "Publication immutability/private provenance hardening prepared over b8e48da with migration 0019; existing publication v1 bytes preserved and legacy absence explicit. Owner focused/full live-media/browser and actual new CI pending. Archive lifecycle remains separate. See P3_PUBLICATION_HARDENING.md."
     },
     {
       "id": "P3-004",

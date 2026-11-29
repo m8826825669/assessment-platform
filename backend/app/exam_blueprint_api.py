@@ -11,7 +11,13 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.audit.service import record
-from app.db.models import ExamBlueprintDraft, ExamPublication, QuestionSelection, QuestionVersionTaxon
+from app.db.models import (
+    ExamBlueprintDraft,
+    ExamPublication,
+    PublicationProvenance,
+    QuestionSelection,
+    QuestionVersionTaxon,
+)
 from app.identity.api import Actor, Db
 from app.identity.service import reject
 from app.media.service import checked_bytes, describe, version_assets
@@ -322,6 +328,16 @@ def publish_draft(
     snapshot = jsonable_encoder(build_snapshot(sections, approved, public_items, grading_references))
     publication = ExamPublication(tenant_id=tenant_id, id=draft_id, snapshot=snapshot)
     db.add(publication)
+    db.flush()
+    # Keep the v1 payload unchanged. Source hashes live in a separate immutable record.
+    db.add(
+        PublicationProvenance(
+            tenant_id=tenant_id,
+            publication_id=draft_id,
+            schema_version=1,
+            items=[],  # The database derives exact private provenance; runtime cannot read hashes.
+        )
+    )
     record(db, "exam.published", actor=actor.user_id, tenant=tenant_id, subject=str(draft_id))
     response = publication_response(publication)
     db.commit()

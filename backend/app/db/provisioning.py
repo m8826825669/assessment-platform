@@ -72,10 +72,13 @@ def grant_runtime(connection: Connection, role: str) -> None:
         sql.SQL("GRANT SELECT, INSERT ON questions, question_versions TO {}").format(identifier)
     )
     connection.execute(sql.SQL("GRANT UPDATE (revision) ON questions TO {}").format(identifier))
+    connection.execute(sql.SQL("GRANT SELECT, INSERT ON question_review_events TO {}").format(identifier))
+    connection.execute(sql.SQL("GRANT INSERT ON question_selections TO {}").format(identifier))
+    connection.execute(sql.SQL("REVOKE SELECT ON question_selections FROM {}").format(identifier))
     connection.execute(
-        sql.SQL("GRANT SELECT, INSERT ON question_review_events, question_selections TO {}").format(
-            identifier
-        )
+        sql.SQL(
+            "GRANT SELECT (version_id, tenant_id, question_id, title, public_content, state, last_event_id, created_at) ON question_selections TO {}"
+        ).format(identifier)
     )
     connection.execute(
         sql.SQL("GRANT UPDATE (state, last_event_id) ON question_selections TO {}").format(identifier)
@@ -108,6 +111,8 @@ def grant_runtime(connection: Connection, role: str) -> None:
         ).format(identifier)
     )
 
+    connection.execute(sql.SQL("GRANT INSERT ON publication_provenance TO {}").format(identifier))
+
 
 def grant_worker(connection: Connection, role: str) -> None:
     identifier = restricted_role(connection, role)
@@ -136,8 +141,10 @@ def grant_worker(connection: Connection, role: str) -> None:
         "OR has_any_column_privilege(%s, 'sitting_reschedules', 'SELECT, INSERT, UPDATE') "
         "OR has_table_privilege(%s, 'sitting_reschedules', 'DELETE, TRUNCATE') "
         "OR has_any_column_privilege(%s, 'registration_acceptances', 'SELECT, INSERT, UPDATE') "
-        "OR has_table_privilege(%s, 'registration_acceptances', 'DELETE, TRUNCATE')",
-        (role,) * 26,
+        "OR has_table_privilege(%s, 'registration_acceptances', 'DELETE, TRUNCATE') "
+        "OR has_any_column_privilege(%s, 'publication_provenance', 'SELECT, INSERT, UPDATE') "
+        "OR has_table_privilege(%s, 'publication_provenance', 'DELETE, TRUNCATE')",
+        (role,) * 28,
     ).fetchone()[0]:
         raise ValueError("Use a separate worker role; API privileges are already present")
     grant_connection(connection, identifier)

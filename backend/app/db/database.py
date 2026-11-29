@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import Settings
 
-EXPECTED_DATABASE_REVISION = "0018_invitation_acceptances"
+EXPECTED_DATABASE_REVISION = "0019_publication_provenance"
 
 # The runtime must be neither migration owner nor a role that can bypass row policies.
 RUNTIME_ROLE_SAFE = text("""
@@ -22,10 +22,16 @@ SELECT NOT r.rolsuper AND NOT r.rolbypassrls AND NOT r.rolcreatedb
 FROM pg_roles r WHERE r.rolname = current_user
 """)
 RLS_CONFIGURED = text("""
-SELECT count(*) = 25 AND bool_and(c.relrowsecurity AND c.relforcerowsecurity)
-AND (SELECT count(*) = 20 AND bool_and(t.tgenabled = 'O') FROM pg_trigger t
+SELECT count(*) = 26 AND bool_and(c.relrowsecurity AND c.relforcerowsecurity)
+AND (SELECT count(*) = 26 AND bool_and(t.tgenabled = 'O') FROM pg_trigger t
      WHERE NOT t.tgisinternal AND
-     ((t.tgrelid = 'public.questions'::regclass AND t.tgname = 'question_identity_guard') OR
+     ((t.tgrelid = 'public.exam_publications'::regclass AND t.tgname = 'publication_immutable_guard') OR
+      (t.tgrelid = 'public.exam_publications'::regclass AND t.tgname = 'publication_truncate_guard') OR
+      (t.tgrelid = 'public.exam_publications'::regclass AND t.tgname = 'publication_provenance_required') OR
+      (t.tgrelid = 'public.publication_provenance'::regclass AND t.tgname = 'publication_provenance_guard') OR
+      (t.tgrelid = 'public.publication_provenance'::regclass AND t.tgname = 'provenance_truncate_guard') OR
+      (t.tgrelid = 'public.question_selections'::regclass AND t.tgname = 'selection_hash_guard') OR
+      (t.tgrelid = 'public.questions'::regclass AND t.tgname = 'question_identity_guard') OR
       (t.tgrelid = 'public.question_versions'::regclass AND t.tgname = 'question_version_guard') OR
       (t.tgrelid = 'public.question_review_events'::regclass AND t.tgname = 'question_review_guard') OR
       (t.tgrelid = 'public.question_selections'::regclass AND t.tgname = 'question_selection_guard') OR
@@ -46,7 +52,7 @@ AND (SELECT count(*) = 20 AND bool_and(t.tgenabled = 'O') FROM pg_trigger t
       (t.tgrelid = 'public.exam_blueprint_drafts'::regclass AND t.tgname = 'exam_draft_guard') OR
       (t.tgrelid = 'public.question_import_receipts'::regclass AND t.tgname = 'question_import_receipt_guard')))
 FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public' AND c.relname IN ('institutions', 'memberships', 'security_events', 'audit_records', 'outbox_events', 'outbox_deliveries', 'consumer_receipts', 'questions', 'question_versions', 'question_review_events', 'question_selections', 'taxonomy_terms', 'question_version_taxa', 'media_assets', 'question_version_media', 'question_import_receipts', 'exam_blueprint_drafts', 'exam_publications', 'exam_sittings', 'sitting_registrations', 'sitting_cancellations', 'registration_changes', 'registration_change_reasons', 'sitting_reschedules', 'registration_acceptances')
+WHERE n.nspname = 'public' AND c.relname IN ('institutions', 'memberships', 'security_events', 'audit_records', 'outbox_events', 'outbox_deliveries', 'consumer_receipts', 'questions', 'question_versions', 'question_review_events', 'question_selections', 'taxonomy_terms', 'question_version_taxa', 'media_assets', 'question_version_media', 'question_import_receipts', 'exam_blueprint_drafts', 'exam_publications', 'publication_provenance', 'exam_sittings', 'sitting_registrations', 'sitting_cancellations', 'registration_changes', 'registration_change_reasons', 'sitting_reschedules', 'registration_acceptances')
 """)
 
 
@@ -74,7 +80,15 @@ SELECT has_table_privilege(current_user, 'audit_records', 'SELECT')
    AND has_table_privilege(current_user, 'question_review_events', 'INSERT')
    AND NOT has_any_column_privilege(current_user, 'question_review_events', 'UPDATE')
    AND NOT has_table_privilege(current_user, 'question_review_events', 'DELETE, TRUNCATE')
-   AND has_table_privilege(current_user, 'question_selections', 'SELECT')
+   AND has_column_privilege(current_user, 'question_selections', 'version_id', 'SELECT')
+   AND has_column_privilege(current_user, 'question_selections', 'tenant_id', 'SELECT')
+   AND has_column_privilege(current_user, 'question_selections', 'question_id', 'SELECT')
+   AND has_column_privilege(current_user, 'question_selections', 'title', 'SELECT')
+   AND has_column_privilege(current_user, 'question_selections', 'public_content', 'SELECT')
+   AND has_column_privilege(current_user, 'question_selections', 'state', 'SELECT')
+   AND has_column_privilege(current_user, 'question_selections', 'last_event_id', 'SELECT')
+   AND has_column_privilege(current_user, 'question_selections', 'created_at', 'SELECT')
+   AND NOT has_column_privilege(current_user, 'question_selections', 'content_hash', 'SELECT')
    AND has_table_privilege(current_user, 'question_selections', 'INSERT')
    AND has_column_privilege(current_user, 'question_selections', 'state', 'UPDATE')
    AND has_column_privilege(current_user, 'question_selections', 'last_event_id', 'UPDATE')
@@ -130,6 +144,11 @@ SELECT has_table_privilege(current_user, 'audit_records', 'SELECT')
    AND has_table_privilege(current_user, 'exam_publications', 'SELECT')
    AND has_table_privilege(current_user, 'exam_blueprint_drafts', 'INSERT')
    AND has_table_privilege(current_user, 'exam_publications', 'INSERT')
+   AND NOT has_any_column_privilege(current_user, 'publication_provenance', 'SELECT')
+   AND has_table_privilege(current_user, 'publication_provenance', 'INSERT')
+   AND NOT has_any_column_privilege(current_user, 'publication_provenance', 'UPDATE')
+   AND NOT has_table_privilege(current_user, 'publication_provenance', 'DELETE, TRUNCATE')
+   AND NOT has_column_privilege(current_user, 'question_selections', 'content_hash', 'UPDATE')
    AND has_table_privilege(current_user, 'exam_sittings', 'SELECT')
    AND has_table_privilege(current_user, 'exam_sittings', 'INSERT')
    AND NOT has_any_column_privilege(current_user, 'exam_sittings', 'UPDATE')
@@ -193,6 +212,8 @@ SELECT has_table_privilege(current_user, 'outbox_events', 'SELECT')
    AND NOT has_table_privilege(current_user, 'question_version_media', 'DELETE, TRUNCATE')
    AND NOT has_any_column_privilege(current_user, 'exam_blueprint_drafts', 'SELECT, INSERT, UPDATE')
    AND NOT has_any_column_privilege(current_user, 'exam_publications', 'SELECT, INSERT, UPDATE')
+   AND NOT has_any_column_privilege(current_user, 'publication_provenance', 'SELECT, INSERT, UPDATE')
+   AND NOT has_table_privilege(current_user, 'publication_provenance', 'DELETE, TRUNCATE')
    AND NOT has_table_privilege(current_user, 'exam_blueprint_drafts', 'DELETE, TRUNCATE')
    AND NOT has_table_privilege(current_user, 'exam_publications', 'DELETE, TRUNCATE')
    AND NOT has_any_column_privilege(current_user, 'exam_sittings', 'SELECT, INSERT, UPDATE')
@@ -276,7 +297,7 @@ class Database:
                             "AND to_regclass('taxonomy_terms') IS NOT NULL AND to_regclass('question_version_taxa') IS NOT NULL "
                             "AND to_regclass('media_assets') IS NOT NULL AND to_regclass('question_version_media') IS NOT NULL "
                             "AND to_regclass('question_import_receipts') IS NOT NULL AND to_regclass('exam_blueprint_drafts') IS NOT NULL"
-                            " AND to_regclass('exam_publications') IS NOT NULL"
+                            " AND to_regclass('exam_publications') IS NOT NULL AND to_regclass('publication_provenance') IS NOT NULL"
                             " AND to_regclass('registration_acceptances') IS NOT NULL"
                             " AND to_regclass('sitting_reschedules') IS NOT NULL"
                             " AND to_regclass('registration_changes') IS NOT NULL AND to_regclass('registration_change_reasons') IS NOT NULL"
