@@ -6,9 +6,9 @@ Decision: accept that bounded browser increment; retain P3 in progress. Do not e
 
 ## Current addendum — 29 November 2026
 
-The findings below describe source 70e9664 and are retained as history. Publication immutability/private provenance was subsequently accepted at acfe457 (0019), and archive lifecycle at cc331be (0020). Owner archive evidence: 1072 full Windows/live-media tests, four browser wrappers and green Foundation gate #25, all four jobs in 13m 32s. No workflow run ID or individual logs were supplied. Publication gaps 1–3 are addressed by these accepted increments; no new remote run was executed by this addendum.
+The source findings below are historical observations against 70e9664. Publication immutability/private provenance was accepted at acfe457 (0019), archive lifecycle at cc331be (0020), and bounded candidate readiness at 00df91e (frontend 0.17.0). Findings 1–4 have accepted bounded implementation evidence. Owner readiness evidence: 1072 full Windows/live-media tests (1947.09s), four browser wrappers (201.73s), and Foundation gate #26 screenshot, all four jobs green in 14m 52s. No workflow run ID or individual logs supplied; no new runtime or manual UI test was executed by this addendum.
 
-The next bounded increment addresses finding 4: candidate setup guidance, browser-local observations and existing server timing refresh, without attempt creation, permission prompts, persistence or external effects. See P3_CANDIDATE_READINESS.md. It remains pending owner/full/new-CI acceptance. Findings 5 and targeted manual UI review/final P3 acceptance remain open. Do not enter P4 on this addendum alone.
+P3_EXIT_CHECKLIST.md is the current consolidated matrix and pending human-review worksheet. The owner selected Email as the first external invitation channel; P3_EMAIL_INVITATIONS_DESIGN.md defines a proposed contract and unresolved provider/recipient decisions. External delivery is not implemented, worksheet observations are not yet supplied, and P3 remains open. The “Next bounded increment” section below is historical; it does not supersede this checkpoint. Do not enter P4 or infer production acceptance from this review.
 
 ## Accepted evidence and provenance
 

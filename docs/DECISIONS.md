@@ -176,3 +176,8 @@ Archive permanently blocks only new sittings/replacement sittings for one public
 ## SCH-01 / ACC-01 bounded candidate readiness — 29 November 2026
 
 Use the accepted candidate-only invitation GET for current server timing and allowance. Describe the successful response at its server check time, never as a connection guarantee or reserved start. Offer an explicit interactive-control/network-hint observation and optional local preparation reminders; do not collect device identifiers, persist/send checklist values or request camera/microphone access. Keep last facts visible but unconfirmed during a failed refresh and disable new acknowledgement until a successful response. Preserve original acknowledgement retry identity, protected-data cleanup and tenant/session unmount. Reset local reminders on leaving the view or registration revision change. No schema/API/permission/outbox or timing-policy change is authorized by this bounded UI increment; P4 attempts, P6 compatibility/conformance and external messaging remain separate.
+
+
+## SCH-01 first external invitation channel — 29 November 2026
+
+The owner selected Email for the first external candidate invitation channel. This is channel approval only: no provider, sender, domain, origin, recipient-verification policy, credential, real destination or actual send is approved by that choice. Review the proposed contract in P3_EMAIL_INVITATIONS_DESIGN.md before implementation. Preserve the local-only audit consumer and distinguish its receipt from provider acceptance/delivery and candidate acknowledgement. Keep external delivery in the P3 exit treatment; no implicit milestone deferral or P4 entry is authorized.
