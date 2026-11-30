@@ -193,3 +193,32 @@ def resolve(tenant_id: UUID, dispatch_id: UUID, body: ResolutionBody, actor: Act
     result = view(row)
     db.commit()
     return result
+
+
+@router.get("")
+def listing(
+    tenant_id: UUID,
+    registration_id: UUID,
+    actor: Actor,
+    db: Db,
+    offset: Annotated[int, Query(ge=0, le=1000000)] = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 25,
+):
+    access(db, tenant_id, actor, permission="exams.manage")
+    if db.get(SittingRegistration, (tenant_id, registration_id)) is None:
+        reject(404, "registration_not_found", "Registration not found")
+    rows = db.scalars(
+        select(InvitationDispatch)
+        .where(
+            InvitationDispatch.tenant_id == tenant_id, InvitationDispatch.registration_id == registration_id
+        )
+        .order_by(InvitationDispatch.created_at.desc(), InvitationDispatch.id.desc())
+        .offset(offset)
+        .limit(limit + 1)
+    ).all()
+    return {
+        "items": [view(row) for row in rows[:limit]],
+        "offset": offset,
+        "limit": limit,
+        "has_more": len(rows) > limit,
+    }

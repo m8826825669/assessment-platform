@@ -23,6 +23,7 @@ import TaxonomyPanel from "./taxonomy-panel";
 import InvitationInbox from "./invitation-inbox";
 import ExamWorkspace from "./exam-workspace";
 import SittingWorkspace from "./sitting-workspace";
+import InvitationMailWorkspace from "./invitation-mail-workspace";
 type View =
   | "bank"
   | "review"
@@ -31,7 +32,8 @@ type View =
   | "taxonomy"
   | "invitations"
   | "exams"
-  | "sittings";
+  | "sittings"
+  | "mail";
 export default function Workspace() {
   const [token, setToken] = useState("");
   const tokenRef = useRef("");
@@ -137,7 +139,7 @@ export default function Workspace() {
     return (
       (!dirty && !importDirty && !examDirty) ||
       window.confirm(
-        "Discard unsaved work? Retain an uncertain import retry key and copy your changes first.",
+        "Discard unsaved work? Retain unconfirmed request recovery IDs and copy your changes first.",
       )
     );
   }
@@ -537,6 +539,15 @@ export default function Workspace() {
           {select && (
             <button
               disabled={busy || pending > 0}
+              aria-current={view === "mail" ? "page" : undefined}
+              onClick={() => nav("mail")}
+            >
+              Invitation email
+            </button>
+          )}
+          {select && (
+            <button
+              disabled={busy || pending > 0}
               aria-current={view === "sittings" ? "page" : undefined}
               onClick={() => nav("sittings")}
             >
@@ -625,7 +636,9 @@ export default function Workspace() {
                   ? "Independent review"
                   : view === "approved"
                     ? "Approved versions"
-                    : label(view)}
+                    : view === "mail"
+                      ? "Invitation email"
+                      : label(view)}
             </strong>
           </span>
           <span className="environment">
@@ -641,6 +654,14 @@ export default function Workspace() {
           )}
           {!access ? (
             <p role="status">Loading institution…</p>
+          ) : view === "mail" && select ? (
+            <InvitationMailWorkspace
+              key={`${tenant}:${token}`}
+              tenant={tenant}
+              token={token}
+              onDirtyChange={setExamDirty}
+              onSessionExpired={clearSession}
+            />
           ) : view === "sittings" && select ? (
             <SittingWorkspace
               key={`${tenant}:${token}`}
@@ -1290,7 +1311,7 @@ export default function Workspace() {
           <footer className="page-footer">
             Assessment platform · Institution workspace{" "}
             <span>
-              {["exams", "sittings"].includes(view)
+              {["exams", "sittings", "mail"].includes(view)
                 ? "P3 · Assembly & scheduling"
                 : take
                   ? "P3 · Invitations"

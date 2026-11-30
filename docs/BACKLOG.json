@@ -263,7 +263,7 @@
         "P3-003"
       ],
       "acceptance": "Exact publication scheduling, eligibility, invitations/import and accommodation/timing snapshots.",
-      "evidence": "Recipient confirmation accepted at 38a9298: owner 1162 full tests, four browser wrappers, 0021/runtime ready and CI #29 all green (19m 15s). Prepared 0022 durable intents/function-only delivery worker and uncertainty recovery; owner focused/full/new-CI and actual Vexen sandbox acceptance pending. See P3_INVITATION_DISPATCH.md."
+      "evidence": "Durable dispatch accepted at c64b20a: owner 1227 full tests, four browser wrappers, schema 0022/runtime ready and CI #30 green (18m 41s). Coordinator confirmation/dispatch/review UI prepared with scoped safe collection; focused/full/browser/new-CI acceptance pending. Actual Vexen sandbox delivery and activation remain open. See P3_INVITATION_EMAIL_BROWSER.md."
     },
     {
       "id": "P3-005",
@@ -278,7 +278,7 @@
         "P3-004"
       ],
       "acceptance": "End-to-end coordinator publish/schedule flow, browser evidence, full local and actual CI gates.",
-      "evidence": "Runtime source accepted through 38a9298 / CI #29. Durable dispatch prepared as a bounded backend increment; coordinator delivery UI, human UI worksheet, actual provider sandbox evidence and final P3 sign-off remain pending."
+      "evidence": "Runtime accepted through c64b20a / CI #30. Frontend 0.18.0 coordinator invitation-email workflows prepared; strict new browser/local/CI and human worksheet evidence, actual provider sandbox delivery and final P3 sign-off remain pending."
     }
   ],
   "later_milestones": "P4 through P8 retain controlling roadmap scope; expand tasks before entry.",

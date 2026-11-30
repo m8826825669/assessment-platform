@@ -55,6 +55,7 @@ def test_documented_identity_and_institution_endpoints_are_exposed():
     app = create_app(unavailable_settings())
     paths = app.openapi()["paths"]
     assert set(paths) == {
+        "/api/v1/tenants/{tenant_id}/invitation-dispatches",
         "/api/v1/tenants/{tenant_id}/invitation-dispatches/{dispatch_id}",
         "/api/v1/tenants/{tenant_id}/invitation-dispatches/{dispatch_id}/history",
         "/api/v1/tenants/{tenant_id}/invitation-dispatches/{dispatch_id}/resolve",

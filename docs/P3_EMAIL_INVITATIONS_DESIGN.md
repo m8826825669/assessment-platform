@@ -1,7 +1,7 @@
 # External email invitations — design for review
 
 29 November 2026. Requirements SCH-01, TEN-01, IAM-01, SEC-01, GOV-01.
-Current accepted source: 38a9298, institution-confirmed recipients, Foundation gate #29 (19m 15s), owner 1162 full tests/four browsers, schema 0021/runtime grants. Owner selected Vexen Mail SMTP mail.vexenlabs.com:587 STARTTLS, sender support@vexenlabs.com and public HTTPS origin https://exam.vexenlabs.com; institution staff attest an offline identity/address check. This is not proof of mailbox access. P3_INVITATION_DISPATCH.md defines the prepared 0022 implementation, pending focused/full/new-CI acceptance and separately authorized actual sandbox mail. No configured application migration or external send was performed by authoring/installer.
+Current accepted source: c64b20a, durable dispatch and isolated delivery worker, Foundation gate #30 (18m 41s), owner 1227 full tests/four browsers, schema 0022/runtime grants. Owner selected Vexen Mail SMTP mail.vexenlabs.com:587 STARTTLS, sender support@vexenlabs.com and https://exam.vexenlabs.com; institution staff attest offline identity/address checks. This is not technical mailbox verification. P3_INVITATION_EMAIL_BROWSER.md defines the prepared coordinator UI and safe collection, pending local/browser/new-CI acceptance. Actual Vexen connection, sandbox recipient/send authorization and operational activation remain separate; SMTP stays disabled during source acceptance.
 
 ## Current boundary
 

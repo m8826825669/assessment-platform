@@ -66,3 +66,7 @@ For this bounded pilot, dispatch identity and outcome history are retained immut
 Authoring evidence is recorded in PROGRESS.md before delivery. Real PostgreSQL cases cover API authority/replay/conflict, live suppression, SQL binding/immutable history, atomic intent/history/audit/outbox and resolution rollback, concurrent requests/workers, stale fences, crashes before/after send barriers, accepted-send receipt failure, bounded retries, credential isolation, migration preservation and a non-superuser function owner. End-to-end loopback STARTTLS checks exercise confirmed acceptance, permanent refusal and lost response after message body. These do not verify the actual Vexen server, sender ownership, domain deployment, credentials, inbox delivery or bounce handling.
 
 Coordinator UI, actual explicitly authorized sandbox recipient/delivery evidence, human P3 UI review and final P3 acceptance remain open. P4 attempts/deadlines/answer persistence and P5 scoring are unchanged and remain future work. Do not start a production mail service or send to real candidates as part of installer acceptance.
+
+## Coordinator browser follow-up — 30 November 2026
+
+Dispatch backend accepted at c64b20a / Foundation gate #30. P3_INVITATION_EMAIL_BROWSER.md describes prepared frontend 0.18.0 controls and a new staff GET collection at /invitation-dispatches?registration_id=... with bounded offset/limit and safe projections. No migration/grant refresh or SMTP activation is added. Owner focused/full/browser/new-CI and actual sandbox delivery acceptance remain pending.

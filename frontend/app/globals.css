@@ -1041,3 +1041,38 @@ legend {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.mail-workspace {
+  max-width: 76rem;
+}
+.mail-history {
+  list-style: none;
+  padding: 0;
+}
+.mail-history li {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--border, #d8e0ed);
+  overflow-wrap: anywhere;
+}
+.mail-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 1rem 0;
+}
+.mail-check input[type="checkbox"] {
+  width: auto;
+  flex: 0 0 auto;
+  margin-top: 0.25rem;
+}
+.mail-workspace select,
+.mail-workspace input {
+  max-width: 100%;
+}
+.mail-workspace fieldset {
+  min-width: 0;
+}
+.mail-workspace button.reference {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
