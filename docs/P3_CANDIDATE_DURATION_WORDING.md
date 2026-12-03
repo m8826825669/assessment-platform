@@ -1,0 +1,13 @@
+# Candidate exam duration wording
+
+3 December 2026. SCH-01 / ACC-01 / GOV-01. Baseline 9107b11, Foundation gate #31, all four jobs green in 18m 20s; owner full verification 1236 passed and five browser wrappers passed.
+
+Replace ambiguous candidate-facing allowance wording with "Time allowed to complete the exam" in invitation details and list cards, changed-registration guidance and preparation reminders. Label opening/closing facts as exam access times. Explain that the access window does not increase completion time. Continue using the server's allowed_minutes value, including recorded extra time; do not substitute the publication base duration.
+
+No timing calculation, timer, deadline, acknowledgement, API, database, permission, SMTP, dependency or version change. Actual exam delivery remains P4 work; no new start or late-entry behavior is promised. Existing conditional server deadline information remains unchanged. Schema stays 0022.
+
+Owner pilot evidence on the accepted baseline: a single explicit mail worker run processed one request and recorded accepted; the owner supplied an inbox screenshot showing the expected generic invitation. Local candidate screenshots show the pilot invitation, correct future opening/closing times, 30-minute duration, browser setup response and a saved acknowledgement. Inbox delivery and acknowledgement are distinct. This evidence is for the local application and controlled mailbox pilot, not public-domain deployment or production activation. Delivery was disabled again and the session SMTP password removed by the operator's finally block. Do not send again to verify this wording increment.
+
+Authoring verification: existing 70 frontend tests, TypeScript and targeted Prettier checks. These do not establish a new real browser run, full accessibility review, acknowledgement persistence after reload or final P3 acceptance. Owner should inspect the revised list/detail/checklist and confirm acknowledgement remains after refresh. Apparent repeated sidebar content in scrolling screenshots is unconfirmed; check an ordinary viewport before treating it as a DOM defect.
+
+Install with apply-p3-candidate-duration-wording.py from the backend directory. --check is read-only; installation backs up only the four named source/documentation files and refuses unrelated target drift. --verify runs frontend typecheck/tests/targeted formatting with installed npm dependencies; no database or mail action. Restart the frontend, review the copy, then check/stage the four files. Actual new CI remains required; no full backend rerun is requested for this text-only change.

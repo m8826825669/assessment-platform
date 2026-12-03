@@ -22,15 +22,15 @@ export function InvitationSummary({
       <p>{timingMessage(row)}</p>
       <dl className="invitation-facts">
         <div>
-          <dt>Opens</dt>
+          <dt>Exam access opens</dt>
           <dd>{invitationTime(row.opens_at, row.display_timezone)}</dd>
         </div>
         <div>
-          <dt>Closes</dt>
+          <dt>Exam access closes</dt>
           <dd>{invitationTime(row.closes_at, row.display_timezone)}</dd>
         </div>
         <div>
-          <dt>Current allowance</dt>
+          <dt>Time allowed to complete the exam</dt>
           <dd>{row.allowed_minutes} minutes</dd>
         </div>
         <div>
@@ -42,6 +42,11 @@ export function InvitationSummary({
           <dd>{invitationTime(row.server_time, row.display_timezone)}</dd>
         </div>
       </dl>
+      <p>
+        The access window shows when the exam is available. It does not increase
+        the time allowed to complete the exam. Exam delivery is not available
+        yet.
+      </p>
       {row.deadline_if_started_now && (
         <p>
           A start at that check time would have a deadline of{" "}
@@ -64,7 +69,7 @@ export function InvitationSummary({
             row.registration_revision && (
             <p>
               Your registration changed after this acknowledgement. The current
-              allowance above applies.
+              time allowed to complete the exam above applies.
             </p>
           )}
           <p>
@@ -334,7 +339,8 @@ export default function InvitationInbox({
                     <p className="badge">{row.window_state}</p>
                     <p>
                       {invitationTime(row.opens_at, row.display_timezone)} ·{" "}
-                      {row.allowed_minutes} minutes
+                      Time allowed to complete the exam: {row.allowed_minutes}{" "}
+                      minutes
                     </p>
                     <p>
                       {row.acceptance ? "Acknowledged" : "Not acknowledged"}

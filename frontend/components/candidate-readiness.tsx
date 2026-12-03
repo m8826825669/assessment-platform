@@ -8,7 +8,8 @@ export default function CandidateReadiness({ current }: { current: boolean }) {
       <h3>Readiness and setup</h3>
       <p>
         These checks help you prepare. They do not start an exam, reserve a
-        place or change your allowance. Exam delivery is not available yet.
+        place or change the time allowed to complete your exam. Exam delivery is
+        not available yet.
       </p>
       <p role="status">
         {current
@@ -40,7 +41,7 @@ export default function CandidateReadiness({ current }: { current: boolean }) {
         </label>
         <label>
           <input type="checkbox" /> I have checked the opening time, timezone
-          and current allowance with my institution.
+          and time allowed to complete the exam with my institution.
         </label>
         <label>
           <input type="checkbox" /> I have arranged power, a reliable connection

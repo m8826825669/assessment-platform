@@ -1,6 +1,14 @@
 # Progress
 
-## Current checkpoint — 30 November 2026
+## Current checkpoint — 3 December 2026
+
+Accepted **9107b11**, coordinator invitation email browser workflows, Foundation gate **#31** ([run 46342535526](https://github.com/m8826825669/assessment-platform/actions/runs/46342535526)): owner screenshot shows all four jobs green in **18m 20s**. Owner full Windows/live-media verification **1236 passed**, 2720.57s; five browser wrappers **5 passed**, 263.94s. Schema remains **0022_invitation_dispatch**.
+
+Owner completed a controlled Vexen SMTP pilot: one pending request, one processed, accepted=1, followed by an inbox screenshot of the expected generic invitation. Candidate local UI showed the upcoming sitting and a separately saved acknowledgement plus browser setup response. Delivery was disabled again; no recurring service or production deployment is approved. Refresh persistence and final P3 sign-off remain open.
+
+Prepared a text-only candidate clarification: replace allowance with time allowed to complete the exam and distinguish access times from completion duration. Server values and all timing/mail behavior remain unchanged. Existing frontend 70 tests/typecheck/targeted formatting are the authoring checks; owner copy review and new CI pending. See P3_CANDIDATE_DURATION_WORDING.md. Apparent sidebar repetition in scrolling screenshots remains unconfirmed.
+
+## Prior checkpoint — 30 November 2026
 
 Accepted **c64b20a**, durable invitation dispatch and isolated mail worker, Foundation gate **#30** screenshot: all four jobs green in **18m 41s**; no run ID supplied. Owner full Windows/live-media gate **1227 passed**, 3118.12s; all four browser wrappers passed, 461.06s. Application schema **0022_invitation_dispatch**, alembic check clean, runtime grants ready. SMTP remains disabled; no actual Vexen delivery evidence is claimed.
 
