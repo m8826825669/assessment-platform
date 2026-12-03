@@ -109,6 +109,8 @@ Deliver question types, immutable versions, review workflow, media handling, tax
 P3 Exam creation and scheduling
 Deliver fixed assembly, blueprint checks, frozen publications, sittings, candidate registration, accommodations and readiness views. Gate: the coordinator can publish and schedule a valid exam; impossible blueprints fail clearly; eligibility and policy snapshots are reproducible.
 
+Current checkpoint (3 December 2026): P3 fixed-pilot implementation and automated regression evidence accepted at 9aef32b. Formal P3 closure remains pending targeted human review explicitly not yet performed; see P3_ACCEPTANCE.md and P3_EXIT_CHECKLIST.md. The P3 exit criteria above are unchanged; P4 entry is not approved by this checkpoint.
+
 P4 Reliable candidate delivery
 Deliver real candidate runner, persistence backed answer saves, deadline enforcement, conflict controls, reconnect, receipts, interruption handling and live operations. Gate: browser and network interruption tests preserve acknowledged answers; simultaneous retries cannot create conflicting final submissions.
 

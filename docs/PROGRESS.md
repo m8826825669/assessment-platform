@@ -1,4 +1,12 @@
-# Current checkpoint — 3 December 2026
+# Current checkpoint — 3 December 2026: P3 consolidated review
+
+Runtime baseline **9aef32b**, frontend **0.19.0**, schema **0022_invitation_dispatch** accepted: owner **1236** full Windows/live-media tests (3258.01s), all **five** browser wrappers (266.48s), Foundation gate **#33** / [run 47103925423](https://github.com/m8826825669/assessment-platform/actions/runs/47103925423), all four jobs green in **17m08s**. Owner confirms sign-in survives refresh and logout survives refresh. Controlled Vexen pilot: one processed/accepted notice and intended inbox receipt, delivery disabled afterward; no recurring service or production activation.
+
+**P3 implementation and automated evidence are accepted; formal P3 closure is blocked on targeted human review.** The owner explicitly says remaining stale/failed-request recovery, archive/cancellation warnings, keyboard navigation and narrow-screen/200% zoom checks are not checked. See **P3_ACCEPTANCE.md** and **P3_EXIT_CHECKLIST.md**. P3-001..P3-004 accepted; P3-005 in progress. Do not add P3 to completed_milestones or start P4 yet. This documentation increment changes no runtime/database/grants/credentials/mail configuration and executes no new live tests.
+
+The entries below are historical checkpoints, not current blockers or new verification claims.
+
+# Historical checkpoint — 3 December 2026 (before owner session gates)
 
 Owner accepted candidate duration wording at **75a7c26**, Foundation gate **#32**, run **47060754664**: all four jobs passed on rerun in **19m15s**. Initial Python 3.12 failure was storage/scanner startup before the test gate; root cause unconfirmed.
 

@@ -216,12 +216,12 @@
         "PUB-01",
         "TEN-01"
       ],
-      "status": "in_progress",
+      "status": "accepted",
       "depends_on": [
         "P2-008"
       ],
       "acceptance": "Specify section coverage, immutable publication, revision and timing policies.",
-      "evidence": "Contracts, private provenance/archive and bounded readiness accepted through 00df91e; consolidated exit review prepared. Email selected as first external channel; provider/recipient policy and delivery acceptance remain open. See P3_EXIT_CHECKLIST.md."
+      "evidence": "Accepted runtime baseline 9aef32b / Foundation gate #33, run 47103925423: all four jobs green in 17m08s. Owner 1236 full backend tests and all five browser wrappers passed; source-specific boundaries and prior increment provenance in P3_ACCEPTANCE.md. Final human worksheet remains P3-005; no P3 milestone closure inferred."
     },
     {
       "id": "P3-002",
@@ -235,7 +235,7 @@
         "P3-001"
       ],
       "acceptance": "Revision lineage, stale-edit/replay/concurrency, tenant boundaries and coordinator assembly verified through API/database/browser and CI.",
-      "evidence": "Immutable assembly/revision API and coordinator browser increment accepted through 654d270 and 70e9664; owner final full gate 990 tests, four browser wrappers and all four Foundation gate #22 jobs green in 12m 44s. See P3_ACCEPTANCE_REVIEW.md."
+      "evidence": "Accepted runtime baseline 9aef32b / Foundation gate #33, run 47103925423: all four jobs green in 17m08s. Owner 1236 full backend tests and all five browser wrappers passed; source-specific boundaries and prior increment provenance in P3_ACCEPTANCE.md. Final human worksheet remains P3-005; no P3 milestone closure inferred."
     },
     {
       "id": "P3-003",
@@ -244,12 +244,12 @@
         "PUB-01",
         "TEN-01"
       ],
-      "status": "in_progress",
+      "status": "accepted",
       "depends_on": [
         "P3-002"
       ],
       "acceptance": "Freeze exact content/media/policy and protect publication from concurrent edits or retirement; verify current revision and historical stability.",
-      "evidence": "Publication guards/provenance accepted at acfe457 and archive lifecycle at cc331be. Regression baseline 00df91e: owner 1072 full tests, four browser wrappers and green Foundation gate #26 (14m 52s), schema 0020. Final milestone review remains open."
+      "evidence": "Accepted runtime baseline 9aef32b / Foundation gate #33, run 47103925423: all four jobs green in 17m08s. Owner 1236 full backend tests and all five browser wrappers passed; source-specific boundaries and prior increment provenance in P3_ACCEPTANCE.md. Final human worksheet remains P3-005; no P3 milestone closure inferred."
     },
     {
       "id": "P3-004",
@@ -258,12 +258,12 @@
         "SCH-01",
         "TEN-01"
       ],
-      "status": "in_progress",
+      "status": "accepted",
       "depends_on": [
         "P3-003"
       ],
       "acceptance": "Exact publication scheduling, eligibility, invitations/import and accommodation/timing snapshots.",
-      "evidence": "Durable dispatch accepted at c64b20a: owner 1227 full tests, four browser wrappers, schema 0022/runtime ready and CI #30 green (18m 41s). Coordinator confirmation/dispatch/review UI prepared with scoped safe collection; focused/full/browser/new-CI acceptance pending. Actual Vexen sandbox delivery and activation remain open. See P3_INVITATION_EMAIL_BROWSER.md."
+      "evidence": "Accepted runtime baseline 9aef32b / Foundation gate #33, run 47103925423: all four jobs green in 17m08s. Owner 1236 full backend tests and all five browser wrappers passed; source-specific boundaries and prior increment provenance in P3_ACCEPTANCE.md. Controlled external Vexen pilot accepted=1 and intended inbox receipt observed; delivery disabled afterward, no production activation. Final human worksheet remains P3-005; no P3 milestone closure inferred."
     },
     {
       "id": "P3-005",
@@ -271,20 +271,24 @@
       "requirements": [
         "ASM-01",
         "PUB-01",
-        "SCH-01"
+        "SCH-01",
+        "ACC-01",
+        "GOV-01"
       ],
       "status": "in_progress",
       "depends_on": [
         "P3-004"
       ],
       "acceptance": "End-to-end coordinator publish/schedule flow, browser evidence, full local and actual CI gates.",
-      "evidence": "Runtime accepted through c64b20a / CI #30. Frontend 0.18.0 coordinator invitation-email workflows prepared; strict new browser/local/CI and human worksheet evidence, actual provider sandbox delivery and final P3 sign-off remain pending."
+      "evidence": "Implementation/automated gates accepted through 9aef32b; owner manual refresh/logout confirmed. Owner explicitly states remaining recovery/warning/keyboard/narrow-screen/200% zoom checks not performed. P3_EXIT_CHECKLIST.md UI-01..UI-13 needs recorded human results and defect disposition before final milestone acceptance; see P3_ACCEPTANCE.md."
     }
   ],
-  "later_milestones": "P4 through P8 retain controlling roadmap scope; expand tasks before entry.",
+  "later_milestones": "P4 through P8 retain controlling roadmap scope. P4 entry is blocked until P3-005 human review/final acceptance; expand its tasks before entry.",
   "completed_milestones": [
     "P0",
     "P1",
     "P2"
-  ]
+  ],
+  "milestone_status": "implementation_accepted_manual_review_pending",
+  "acceptance_record": "docs/P3_ACCEPTANCE.md"
 }

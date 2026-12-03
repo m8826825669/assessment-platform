@@ -1,3 +1,7 @@
+# Historical P3 review notice
+
+The 28 November findings below are preserved for provenance. Publication hardening/provenance, archiving, readiness and bounded external email are now implemented and accepted through **9aef32b**. See **P3_ACCEPTANCE.md** for the current matrix. P3 closure remains blocked on targeted human review explicitly not yet performed by the owner; do not treat this old review's proposed implementation tasks as new work.
+
 # P3 acceptance review — 28 November 2026
 
 Requirements: ASM-01, PUB-01, SCH-01, TEN-01, ACC-01 and GOV-01.

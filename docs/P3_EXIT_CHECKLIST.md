@@ -1,3 +1,13 @@
+# Current P3 exit status — 3 December 2026
+
+Runtime source **9aef32b** has passed owner full backend/live-media, all five browser wrappers and actual CI #33. The controlled external email pilot was accepted and the intended inbox receipt observed; delivery was disabled afterward. See **P3_ACCEPTANCE.md** for the consolidated requirement/evidence matrix and operational limits. This supersedes the historical implementation/email pending statements below. It does not supersede the human-review closure rule.
+
+**Human worksheet remains open.** Owner confirms sign-in survives refresh and explicit logout survives refresh, but explicitly reports that the requested remaining recovery/warning/keyboard/narrow-screen/200% zoom checks are not checked. None of UI-01..UI-13 is automatically marked passed by the latest automated suite. Screenshots support normal publish/schedule/register/invitation/acknowledgement/readiness paths; complete the observation fields for each row, including unobserved portions. Manual coverage by role/browser/version/zoom/assistive technology has not been enumerated. P3 remains in progress and P4 entry remains blocked.
+
+Use the synthetic-fixture review procedure below. For this Windows NVM installation npm.EXE exists while npm.cmd does not; run these review commands inside the same temporary npm.cmd compatibility wrapper used for the successful browser gate. Keep the normal frontend stopped and the dedicated media/scanner services available when reviewing the authoring wrapper. Add scripts/verify_invitation_mail_browser.py for the coordinator confirmation/queue/status UI; actual sending is not part of the human UI review. No account passwords, raw CSV or mail credentials should be included in observations. The wrapper is temporary shell setup, not a committed source/dependency change.
+
+## Historical worksheet and procedure — 29 November 2026
+
 # P3 exit checkpoint and manual review worksheet
 
 29 November 2026. Requirements ASM-01, PUB-01, SCH-01, TEN-01, ACC-01, GOV-01.
