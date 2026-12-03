@@ -99,7 +99,7 @@ def test_real_candidate_invitation_journeys(security_database):
         )
         connection.execute(text("ALTER TABLE exam_sittings ENABLE TRIGGER exam_sitting_guard"))
     root = Path(__file__).resolve().parents[2]
-    npm = shutil.which("npm")
+    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
     assert npm and (root / "frontend/node_modules/next").is_dir(), "Run npm ci in frontend first"
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))

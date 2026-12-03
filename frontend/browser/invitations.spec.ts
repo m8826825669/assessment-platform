@@ -52,7 +52,7 @@ function safe(value: unknown) {
       safe(child);
     }
 }
-test("candidate inbox: safe traffic, acknowledgement, paging and memory-only session", async ({
+test("candidate inbox: safe traffic, acknowledgement, paging and persistent HttpOnly session", async ({
   page,
 }) => {
   const requests: string[] = [],
@@ -63,6 +63,13 @@ test("candidate inbox: safe traffic, acknowledgement, paging and memory-only ses
     if (r.url().includes("/api/v1/")) requests.push(r.url());
   });
   page.on("response", (r) => {
+    if (r.url().endsWith("/auth/login") && r.ok())
+      checks.push(
+        r.json().then((body) => {
+          expect(body).not.toHaveProperty("access_token");
+          expect(body.browser_session).toMatch(/^[a-f0-9]{64}$/);
+        }),
+      );
     if (r.url().includes("/exam-invitations") && r.ok())
       checks.push(
         r.json().then((body) => {
@@ -104,17 +111,29 @@ test("candidate inbox: safe traffic, acknowledgement, paging and memory-only ses
   ).toBeDisabled();
   await page.getByRole("button", { name: "Previous invitations" }).click();
   await expect(page.getByText("Page 1", { exact: true })).toBeVisible();
+  const cookies = await page.context().cookies();
+  const session = cookies.find(
+    (cookie) => cookie.name === "assessment_session_dev",
+  )!;
+  expect(session.httpOnly).toBe(true);
+  expect(session.sameSite).toBe("Strict");
+  expect(session.path).toBe("/");
+  expect(await page.evaluate(() => document.cookie)).not.toContain(
+    session.value,
+  );
+  const logins = requests.filter((url) => url.endsWith("/auth/login")).length;
   await page.reload();
-  await expect(
-    page.getByRole("heading", { name: "Welcome back" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await page.getByLabel("Institution", { exact: true }).selectOption(tenant!);
+  expect(requests.filter((url) => url.endsWith("/auth/login")).length).toBe(
+    logins,
+  );
   expect(
     await page.evaluate(() => ({
       local: Object.keys(localStorage),
       session: Object.keys(sessionStorage),
     })),
   ).toEqual({ local: [], session: [] });
-  await login(page);
   await open(page, "Invitation 01");
   await expect(
     page.getByRole("heading", { name: "Invitation acknowledged", exact: true }),
@@ -354,4 +373,120 @@ test("readiness is local, keyboard accessible and recovers after a failed server
   await expect(
     page.getByRole("region", { name: "Invitation details" }),
   ).toHaveCount(0);
+});
+
+test("logout persists across reload and revokes the real backend session", async ({
+  page,
+  context,
+}) => {
+  await login(page);
+  const cookie = (await context.cookies()).find(
+    (c) => c.name === "assessment_session_dev",
+  )!;
+  const headers = { Authorization: `Bearer ${cookie.value}` };
+  expect(
+    (
+      await context.request.get(
+        `${process.env.ASSESSMENT_API_ORIGIN}/api/v1/auth/me`,
+        { headers },
+      )
+    ).status(),
+  ).toBe(200);
+  const csrf = await page.evaluate(
+    async () => (await fetch("/api/v1/auth/logout", { method: "POST" })).status,
+  );
+  expect(csrf).toBe(403);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  expect(
+    (
+      await context.request.get(
+        `${process.env.ASSESSMENT_API_ORIGIN}/api/v1/auth/me`,
+        { headers },
+      )
+    ).status(),
+  ).toBe(401);
+});
+test("restoration outage shows retry and preserves the cookie", async ({
+  page,
+  context,
+}) => {
+  await login(page);
+  const before = (await context.cookies()).find(
+    (c) => c.name === "assessment_session_dev",
+  )!.value;
+  await page.route("**/api/v1/auth/me", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: '{"code":"upstream_unavailable"}',
+    }),
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Session check unavailable" }),
+  ).toBeVisible();
+  expect(
+    (await context.cookies()).find((c) => c.name === "assessment_session_dev")!
+      .value,
+  ).toBe(before);
+  await page.unroute("**/api/v1/auth/me");
+  await page.getByRole("button", { name: "Retry session check" }).click();
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+test("a stale tab cannot write under an account signed in in another tab", async ({
+  page,
+  context,
+}) => {
+  await login(page);
+  await open(page, "Invitation 03");
+  const other = await context.newPage();
+  await other.goto("/");
+  await other.getByRole("button", { name: "Sign out" }).click();
+  await login(other, process.env.ASSESSMENT_BROWSER_OTHER_CANDIDATE!);
+  await page
+    .getByRole("button", { name: "Acknowledge invitation", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  await other.reload();
+  await expect(other.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await other.getByLabel("Institution", { exact: true }).selectOption(tenant!);
+  await open(other, "Invitation 01");
+  await expect(
+    other.getByRole("heading", {
+      name: "Invitation acknowledged",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+});
+
+test("reload rejects a backend-revoked session even while its cookie exists", async ({
+  page,
+  context,
+}) => {
+  await login(page);
+  const cookie = (await context.cookies()).find(
+    (c) => c.name === "assessment_session_dev",
+  )!;
+  expect(
+    (
+      await context.request.post(
+        `${process.env.ASSESSMENT_API_ORIGIN}/api/v1/auth/logout`,
+        { headers: { Authorization: `Bearer ${cookie.value}` } },
+      )
+    ).status(),
+  ).toBe(204);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  expect(
+    (await context.cookies()).some((c) => c.name === "assessment_session_dev"),
+  ).toBe(false);
+  await expect(page.locator("body")).not.toContainText("Invitation 01");
 });

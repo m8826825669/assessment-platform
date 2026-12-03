@@ -38,12 +38,13 @@ export async function request<T>(
     response = await fetch(`/api/v1/${path}`, {
       ...init,
       cache: "no-store",
-      credentials: "omit",
+      credentials: "same-origin",
       headers: {
         ...(init.body && typeof init.body === "string"
           ? { "Content-Type": "application/json" }
           : {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        "X-Assessment-Request": "1",
+        ...(token ? { "X-Assessment-Session": token } : {}),
         ...init.headers,
       },
     });
@@ -89,8 +90,8 @@ export async function imageBytes(
 ) {
   const response = await fetch(`/api/v1/${path}`, {
     cache: "no-store",
-    credentials: "omit",
-    headers: { Authorization: `Bearer ${token}` },
+    credentials: "same-origin",
+    headers: { "X-Assessment-Request": "1", "X-Assessment-Session": token },
     signal,
   });
   if (!response.ok) throw new Error("Protected image unavailable");

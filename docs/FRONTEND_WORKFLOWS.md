@@ -6,7 +6,7 @@ Requirements: QBK-01, QBK-02, IAM-01, ACC-01; preserves TEN-01, SEC-01, GOV-01. 
 
 | Actor | Screen / action | Server boundary / recovery |
 | --- | --- | --- |
-| Staff | Sign in, choose an active institution, sign out | Existing opaque bearer session; institution list and access permissions from API. No public registration or remembered token. Refresh requires login. |
+| Staff | Sign in, choose an active institution, sign out | Existing expiring backend session carried by an HttpOnly cookie at the Next boundary; institution list and access permissions reloaded from API. Reload restores sign-in, not unsaved forms. See P3_BROWSER_SESSIONS.md. |
 | Author / admin | Bank, title/type/state/classification filters, 20-row paging | Existing permission-filtered collection. Own-author/admin scope stays on server. Empty results are not fabricated examples. |
 | Author / admin | New question, structured editor for seven types, taxonomy and clean image attachments | Positive decimal strings, option IDs, rubric totals, group children and response policies validated by existing backend. New versions require exact root revision. Amber sections contain staff marking material. |
 | Author / admin | Save draft, immutable history, inspect old version, saved candidate rendering | Each save appends. Validation/conflict preserves current form. Reload/discard is explicit; unsaved tab close warns. History inspection is read-only. Old preview does not mutate working content. |
@@ -22,7 +22,7 @@ Requirements: QBK-01, QBK-02, IAM-01, ACC-01; preserves TEN-01, SEC-01, GOV-01. 
 
 Node 22 or newer; `npm ci`, `npm run typecheck`, `npm run format:check`, `npm test`, `npm run build`. Start existing API on 127.0.0.1:8000, then from frontend `npm run dev` (127.0.0.1:3000). Visit http://127.0.0.1:3000. Default upstream is local API; optional frontend/.env.local can set ASSESSMENT_API_ORIGIN=http://127.0.0.1:8000. Never put database/storage credentials into frontend environment.
 
-The Node proxy is server-side with fixed configured origin, bounded request buffers (2 MiB normal/import and 8 MiB media), an explicit authorization/content-type/idempotency-key header allowlist, no cookie forwarding, no redirects and no-store response headers. No CORS changes, server-side account store or second identity system are added. Body buffers and synchronous scan requests are initial engineering limits, not production capacity claims. CSP allows Next development tooling; a production nonce/CSP hardening and deployment review remains P6.
+The Node proxy is server-side with fixed configured origin, bounded request buffers (2 MiB normal/import and 8 MiB media), an explicit content-type/idempotency-key header allowlist, server-injected bearer authorization from the HttpOnly cookie, no upstream cookie forwarding, no redirects and no-store response headers. No CORS changes, server-side account store or second identity system are added. Body buffers and synchronous scan requests are initial engineering limits, not production capacity claims. CSP allows Next development tooling; a production nonce/CSP hardening and deployment review remains P6.
 
 ## Verification boundary
 

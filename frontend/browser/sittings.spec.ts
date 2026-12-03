@@ -21,10 +21,17 @@ test.beforeAll(() => {
 });
 async function login(page: Page, email = "candidate@example.test") {
   await page.goto("/");
-  await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password!);
-  await page.getByRole("button", { name: "Sign in to workspace" }).click();
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("heading", { name: "Welcome back" })
+      .or(page.getByRole("button", { name: "Sign out" })),
+  ).toBeVisible();
+  if (await page.getByRole("heading", { name: "Welcome back" }).isVisible()) {
+    await page.getByLabel("Email address").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(password!);
+    await page.getByRole("button", { name: "Sign in to workspace" }).click();
+    await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  }
   if (email === "candidate@example.test") {
     await page.getByLabel("Institution", { exact: true }).selectOption(tenant!);
     await page

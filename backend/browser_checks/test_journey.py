@@ -38,7 +38,7 @@ def test_real_browser_journeys(live_media):
         session.flush()
         session.add(Membership(tenant_id=db.ids["tenant_a"], user_id=user.id, role="author"))
     root = Path(__file__).resolve().parents[2]
-    npm = shutil.which("npm")
+    npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
     assert npm, "Node/npm is required for the separate browser gate"
     assert (root / "frontend/node_modules/next").is_dir(), "Run npm ci in frontend first"
     listener = socket.socket()

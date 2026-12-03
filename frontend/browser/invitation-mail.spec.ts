@@ -139,7 +139,13 @@ test("offline check, exact lost-response retries, queue discovery and revocation
     page.getByRole("status", { name: "Current email confirmation" }),
   ).toContainText("No applicable");
   await page.reload();
-  await login(page);
+  await expect(
+    page.getByRole("button", { name: "Sign out", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Institution", { exact: true }).selectOption(tenant);
+  await page
+    .getByRole("button", { name: "Invitation email", exact: true })
+    .click();
   await select(page);
   await expect(
     page.getByRole("button", { name: /^Inspect dispatch / }),

@@ -35,6 +35,9 @@ type View =
   | "sittings"
   | "mail";
 export default function Workspace() {
+  const [restoring, setRestoring] = useState(true);
+  const [restoreError, setRestoreError] = useState(false);
+  const [restoreAttempt, setRestoreAttempt] = useState(0);
   const [token, setToken] = useState("");
   const tokenRef = useRef("");
   const generation = useRef(0);
@@ -219,24 +222,50 @@ export default function Workspace() {
     );
     if (a.permissions.includes("taxonomy.read")) await loadTerms(id, auth);
   }
+  async function enterSession(marker: string) {
+    const gen = generation.current;
+    tokenRef.current = marker;
+    setToken(marker);
+    const list = await request<Institution[]>("auth/institutions", marker);
+    if (gen !== generation.current || marker !== tokenRef.current) return;
+    setInstitutions(list);
+    if (list.length) await chooseTenant(list[0].tenant_id, marker);
+  }
+  useEffect(() => {
+    let active = true;
+    setRestoring(true);
+    setRestoreError(false);
+    void request<{ browser_session: string }>("auth/me", "")
+      .then(async (result) => {
+        if (active) await enterSession(result.browser_session);
+      })
+      .catch((e) => {
+        if (!active) return;
+        clearSession();
+        if (!(e instanceof ApiError && e.status === 401)) setRestoreError(true);
+      })
+      .finally(() => {
+        if (active) setRestoring(false);
+      });
+    return () => {
+      active = false;
+      generation.current++;
+    };
+  }, [restoreAttempt]);
   async function login(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      const result = await request<{ access_token: string }>("auth/login", "", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      });
-      tokenRef.current = result.access_token;
-      setToken(result.access_token);
-      setPassword("");
-      const list = await request<Institution[]>(
-        "auth/institutions",
-        result.access_token,
+      const result = await request<{ browser_session: string }>(
+        "auth/login",
+        "",
+        {
+          method: "POST",
+          body: JSON.stringify({ email, password }),
+        },
       );
-      setInstitutions(list);
-      if (list.length)
-        await chooseTenant(list[0].tenant_id, result.access_token);
+      setPassword("");
+      await enterSession(result.browser_session);
     } finally {
       setBusy(false);
       setPassword("");
@@ -419,6 +448,24 @@ export default function Workspace() {
       )}
     </div>
   );
+  if (restoring || restoreError)
+    return (
+      <main id="main" className="panel">
+        <h1>
+          {restoring ? "Restoring your session…" : "Session check unavailable"}
+        </h1>
+        <p role="status">
+          {restoring
+            ? "Checking your current access."
+            : "Your session could not be checked. Retry when the connection is available."}
+        </p>
+        {restoreError && (
+          <button onClick={() => setRestoreAttempt((value) => value + 1)}>
+            Retry session check
+          </button>
+        )}
+      </main>
+    );
   if (!token)
     return (
       <main id="main" className="login-page">
@@ -440,7 +487,7 @@ export default function Workspace() {
           <div className="login-foot">INSTITUTION PORTAL · QUESTION BANK</div>
         </div>
         <div className="login-form">
-          <div className="eyebrow">Staff access</div>
+          <div className="eyebrow">Institution access</div>
           <h2>Welcome back</h2>
           <p>Sign in with your institution account.</p>
           {errorBox}
@@ -473,7 +520,8 @@ export default function Workspace() {
           <p className="muted">
             Access is provisioned by your administrator.
             <br />
-            Reloading this page requires signing in again.
+            Sign-in survives page reload until your session expires or you sign
+            out. Unsaved work is not restored.
           </p>
         </div>
       </main>

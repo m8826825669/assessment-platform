@@ -1,6 +1,12 @@
+# Current checkpoint — 3 December 2026
+
+Owner accepted candidate duration wording at **75a7c26**, Foundation gate **#32**, run **47060754664**: all four jobs passed on rerun in **19m15s**. Initial Python 3.12 failure was storage/scanner startup before the test gate; root cause unconfirmed.
+
+Prepared frontend **0.19.0** reload-safe HttpOnly browser sessions (IAM-01, SEC-01, TEN-01). Reuses schema 0022 and existing backend expiry/revocation. No migration, grants, credentials, application-data change, SMTP send or deployment. See P3_BROWSER_SESSIONS.md for trust boundary, checks and limitations. Authoring checks: 88 frontend tests, typecheck/format/build, 37 real PostgreSQL identity tests and four P3 browser wrappers (25 scenarios) passed. Linux authoring PostgreSQL was 16.2; Windows/PostgreSQL 17/live-media/new CI remain owner gates. Owner full live-media/browser verification, manual reload/logout review and actual new CI remain required before acceptance.
+
 # Progress
 
-## Current checkpoint — 3 December 2026
+## Prior checkpoint — 3 December 2026 (before reload-safe sessions)
 
 Accepted **9107b11**, coordinator invitation email browser workflows, Foundation gate **#31** ([run 46342535526](https://github.com/m8826825669/assessment-platform/actions/runs/46342535526)): owner screenshot shows all four jobs green in **18m 20s**. Owner full Windows/live-media verification **1236 passed**, 2720.57s; five browser wrappers **5 passed**, 263.94s. Schema remains **0022_invitation_dispatch**.
 
